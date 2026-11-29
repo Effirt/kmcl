@@ -1,6 +1,7 @@
 package cd.cc.effirt.kinastminecraftlauncher.download.neoforge;
 
 import cd.cc.effirt.kinastminecraftlauncher.KMCLPath;
+import cd.cc.effirt.kinastminecraftlauncher.LogBack;
 import cd.cc.effirt.kinastminecraftlauncher.download.InstallerRecords;
 import cd.cc.effirt.kinastminecraftlauncher.download.ProcessorRecords;
 import cd.cc.effirt.kinastminecraftlauncher.download.VersionDownloader;
@@ -10,7 +11,6 @@ import cd.cc.effirt.kinastminecraftlauncher.util.Http;
 import cd.cc.effirt.kinastminecraftlauncher.util.JavaFinder;
 import cd.cc.effirt.kinastminecraftlauncher.util.ProgressBar;
 import cd.cc.effirt.kinastminecraftlauncher.util.XmlUtil;
-import cd.cc.effirt.auroralib.Log;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -58,7 +58,7 @@ public class NeoForgeInstaller {
             throw new IOException("No NeoForge versions found for Minecraft " + mcVersion
                     + " (checked prefix " + expectedPrefix(mcVersion) + ")");
         }
-        Log.info("NeoForge Loader version: {}", loader);
+        LogBack.info("NeoForge Loader version: {}", loader);
 
         // 先官方安装器，失败后 BMCLAPI 镜像；执行前把 json 内的仓库地址改写成镜像
         Path runnable = patchInstallerForMirror(downloadInstaller(loader));
@@ -71,9 +71,9 @@ public class NeoForgeInstaller {
             loaderJson = embedded;
         } else {
             if (processed) {
-                Log.warn("NeoForge installer produced no version.json; using install_profile");
+                LogBack.warn("NeoForge installer produced no version.json; using install_profile");
             } else {
-                Log.warn("NeoForge installer did not complete; installing statically from install_profile");
+                LogBack.warn("NeoForge installer did not complete; installing statically from install_profile");
             }
             loaderJson = staticVersionJson(installProfile, embedded, loader);
         }
@@ -81,7 +81,7 @@ public class NeoForgeInstaller {
         Path target = Loaders.writeInstanceJson(instanceName, mcVersion, loaderJson, Loaders.mojang());
         saveInstallProfile(instanceName, mcVersion, installProfile);
         Loaders.register(instanceName, mcVersion, "neoforge", loader);
-        Log.info("NeoForge {} mapped to instance '{}' (processors {})",
+        LogBack.info("NeoForge {} mapped to instance '{}' (processors {})",
                 loader, instanceName, processed ? "executed" : "skipped");
         return target;
     }
@@ -102,7 +102,7 @@ public class NeoForgeInstaller {
             if (!isPrerelease(matched.get(i))) return matched.get(i);
         }
         String beta = matched.getLast();
-        Log.warn("Only pre-release NeoForge builds found for {} (using {})", mcVersion, beta);
+        LogBack.warn("Only pre-release NeoForge builds found for {} (using {})", mcVersion, beta);
         return beta;
     }
 
@@ -174,7 +174,7 @@ public class NeoForgeInstaller {
     }
 
     private static List<String> fetchVersions() {
-        Log.info("Getting NeoForge loader list...");
+        LogBack.info("Getting NeoForge loader list...");
         // 先官方，再 BMCLAPI 镜像
         for (String url : new String[]{OFFICIAL_META, BMCLAPI_META}) {
             try (ProgressBar pb = new ProgressBar()) {
@@ -182,11 +182,11 @@ public class NeoForgeInstaller {
                 pb.start();
                 List<String> all = XmlUtil.readVersionTags(Http.get(url, pb));
                 if (!all.isEmpty()) {
-                    Log.info("Getting {} NeoForge versions...", all.size());
+                    LogBack.info("Getting {} NeoForge versions...", all.size());
                     return all;
                 }
             } catch (IOException e) {
-                Log.warn("{} unreachable: {}", url, e.getMessage());
+                LogBack.warn("{} unreachable: {}", url, e.getMessage());
             }
         }
         return List.of();
@@ -216,13 +216,13 @@ public class NeoForgeInstaller {
         Path target = KMCLPath.getKmclPath().resolve("cache").resolve(fileName);
         Files.createDirectories(target.getParent());
         if (Files.isRegularFile(target) && Files.size(target) > 64 * 1024) {
-            Log.info("Using cached NeoForge installer '{}'", fileName);
+            LogBack.info("Using cached NeoForge installer '{}'", fileName);
             return target;
         }
 
         String bmclUrl = BMCLAPI_MAVEN + "net/neoforged/neoforge/" + loader + "/" + fileName;
         String onUrl = OFFICIAL_MAVEN + "net/neoforged/neoforge/" + loader + "/" + fileName;
-        Log.info("Downloading NeoForge installer...");
+        LogBack.info("Downloading NeoForge installer...");
         IOException first = null;
         // 先官方，失败后 BMCLAPI 镜像
         for (String url : new String[]{onUrl, bmclUrl}) {
@@ -236,7 +236,7 @@ public class NeoForgeInstaller {
             } catch (IOException e) {
                 first = first == null ? e : first;
                 Files.deleteIfExists(target);
-                Log.warn("Failed: {} ({})", url, e.getMessage());
+                LogBack.warn("Failed: {} ({})", url, e.getMessage());
             }
         }
         throw new IOException("Failed to download NeoForge installer " + fileName, first);
@@ -286,7 +286,7 @@ public class NeoForgeInstaller {
             }
         }
         if (!patched) {
-            Log.warn("No URL patched in NeoForge installer jar - mirror may not take effect");
+            LogBack.warn("No URL patched in NeoForge installer jar - mirror may not take effect");
         }
         return out;
     }
@@ -297,7 +297,7 @@ public class NeoForgeInstaller {
 
         Path profiles = root.resolve("launcher_profiles.json");
         if (!Files.exists(profiles)) {
-            Log.info("Creating launcher_profiles.json...");
+            LogBack.info("Creating launcher_profiles.json...");
             Files.writeString(profiles, """
                     {
                       "profiles": {},
@@ -308,7 +308,7 @@ public class NeoForgeInstaller {
         }
 
         Path java = JavaFinder.findAny();
-        Log.info("Running NeoForge installer with '{}'...", java);
+        LogBack.info("Running NeoForge installer with '{}'...", java);
         try (ProgressBar prb = new ProgressBar()) {
             prb.setProgressBar(false);
             prb.setSpinner(true);
@@ -339,7 +339,7 @@ public class NeoForgeInstaller {
             try {
                 int code = proc.waitFor();
                 if (code != 0) {
-                    Log.warn("NeoForge installer exited with code {}", code);
+                    LogBack.warn("NeoForge installer exited with code {}", code);
                     return false;
                 }
                 return true;
@@ -370,7 +370,7 @@ public class NeoForgeInstaller {
         }
         ProcessorRecords.InstallProfile profile = ProcessorRecords.profile(installProfile);
         if (profile.minecraft() != null && profile.version() != null) {
-            Log.debug("NeoForge install profile: {} for {}", profile.version(), profile.minecraft());
+            LogBack.debug("NeoForge install profile: {} for {}", profile.version(), profile.minecraft());
         }
         return out;
     }
@@ -384,7 +384,7 @@ public class NeoForgeInstaller {
             Files.writeString(dir.resolve(mcVersion + ".install.json"),
                     installProfile.toString(), StandardCharsets.UTF_8);
         } catch (IOException e) {
-            Log.warn("Failed to save install profile: {}", e.getMessage());
+            LogBack.warn("Failed to save install profile: {}", e.getMessage());
         }
     }
 }

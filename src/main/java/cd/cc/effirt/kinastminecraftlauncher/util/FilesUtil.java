@@ -1,7 +1,6 @@
 package cd.cc.effirt.kinastminecraftlauncher.util;
 
-
-import cd.cc.effirt.auroralib.Log;
+import cd.cc.effirt.kinastminecraftlauncher.LogBack;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -18,7 +17,7 @@ public class FilesUtil {
                 try {
                     Files.deleteIfExists(p);
                 } catch (IOException e) {
-                    Log.error("Failed to delete file", e);
+                    LogBack.error("Failed to delete file", e);
                 }
             });
         }

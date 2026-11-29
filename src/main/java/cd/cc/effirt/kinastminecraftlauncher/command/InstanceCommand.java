@@ -1,5 +1,6 @@
 package cd.cc.effirt.kinastminecraftlauncher.command;
 
+import cd.cc.effirt.kinastminecraftlauncher.LogBack;
 import cd.cc.effirt.kinastminecraftlauncher.MinecraftLoaderEnum;
 import cd.cc.effirt.kinastminecraftlauncher.download.LoaderInstaller;
 import cd.cc.effirt.kinastminecraftlauncher.download.VersionInstaller;
@@ -8,7 +9,6 @@ import cd.cc.effirt.kinastminecraftlauncher.exception.VersionNotFoundException;
 import cd.cc.effirt.kinastminecraftlauncher.instance.InstanceList;
 import cd.cc.effirt.kinastminecraftlauncher.instance.InstanceManager;
 import cd.cc.effirt.kinastminecraftlauncher.instance.InstanceRegistry;
-import cd.cc.effirt.auroralib.Log;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
@@ -83,16 +83,16 @@ public class InstanceCommand implements Callable<Integer> {
             try {
                 loader = MinecraftLoaderEnum.fromToken(loaderToken);
             } catch (IllegalArgumentException e) {
-                Log.error(e.getMessage());
+                LogBack.error(e.getMessage());
                 return USAGE;
             }
             try {
                 if (InstanceRegistry.get(name) != null && !force) {
-                    Log.error("Instance already exists: {}", name);
+                    LogBack.error("Instance already exists: {}", name);
                     return FAILED;
                 }
 
-                Log.info("Adding instance '{}' (Minecraft {}, {})...",
+                LogBack.info("Adding instance '{}' (Minecraft {}, {})...",
                         name, mcVersion, loader.displayName());
 
                 Path jsonFile = LoaderInstaller.install(loader, mcVersion, loaderVersion, name);
@@ -103,13 +103,13 @@ public class InstanceCommand implements Callable<Integer> {
                 VersionInstaller.installLibraries(name, jsonFile, retry);
                 VersionInstaller.installAssets(jsonFile, retry);
 
-                Log.info("Successfully added instance '{}' (Minecraft {})", name, mcVersion);
+                LogBack.info("Successfully added instance '{}' (Minecraft {})", name, mcVersion);
                 return SUCCESSFUL;
             } catch (VersionNotFoundException | UnsupportedLoaderException e) {
-                Log.error(e.getMessage());
+                LogBack.error(e.getMessage());
                 return USAGE;
             } catch (IOException e) {
-                Log.error("Failed to add '{}'", name, e);
+                LogBack.error("Failed to add '{}'", name, e);
                 return FAILED;
             }
         }
@@ -131,7 +131,7 @@ public class InstanceCommand implements Callable<Integer> {
                 InstanceManager.rename(oldName, newName);
                 return SUCCESSFUL;
             } catch (IOException e) {
-                Log.error("Failed to rename: {}", e.getMessage());
+                LogBack.error("Failed to rename: {}", e.getMessage());
                 return FAILED;
             }
         }
@@ -154,7 +154,7 @@ public class InstanceCommand implements Callable<Integer> {
                 InstanceManager.delete(name, data);
                 return SUCCESSFUL;
             } catch (IOException e) {
-                Log.error("Failed to delete: {}", e.getMessage(), e);
+                LogBack.error("Failed to delete: {}", e.getMessage(), e);
                 return FAILED;
             }
         }

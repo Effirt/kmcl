@@ -1,10 +1,10 @@
 package cd.cc.effirt.kinastminecraftlauncher.command;
 
+import cd.cc.effirt.kinastminecraftlauncher.LogBack;
 import cd.cc.effirt.kinastminecraftlauncher.auth.Account;
 import cd.cc.effirt.kinastminecraftlauncher.auth.AccountStorage;
 import cd.cc.effirt.kinastminecraftlauncher.auth.MicrosoftAuthManager;
 import cd.cc.effirt.kinastminecraftlauncher.KMCLPath;
-import cd.cc.effirt.auroralib.Log;
 import cd.cc.effirt.auroralib.Table;
 import picocli.CommandLine.ArgGroup;
 import picocli.CommandLine.Command;
@@ -55,11 +55,11 @@ public class AuthCommand implements Callable<Integer> {
                 Account acc = target.microsoft
                         ? MicrosoftAuthManager.login()
                         : Account.offline(target.player);
-                Log.info("Adding {} account: {} ({})", acc.type(), acc.name(), acc.uuid());
+                LogBack.info("Adding {} account: {} ({})", acc.type(), acc.name(), acc.uuid());
                 storage.save(acc);
                 return SUCCESSFUL;
             } catch (Exception e) {
-                Log.error("Failed to add account", e);
+                LogBack.error("Failed to add account", e);
                 return FAILED;
             }
         }
@@ -78,18 +78,18 @@ public class AuthCommand implements Callable<Integer> {
                         .map(n -> n.equals(player)).orElse(false);
 
                 if (!storage.delete(player)) {
-                    Log.error("No such account: {}", player);
+                    LogBack.error("No such account: {}", player);
                     return FAILED;
                 }
                 if (wasCurrent) {
                     storage.clearCurrent();
-                    Log.info("Deleted account and cleared default: {}", player);
+                    LogBack.info("Deleted account and cleared default: {}", player);
                 } else {
-                    Log.info("Deleted account: {}", player);
+                    LogBack.info("Deleted account: {}", player);
                 }
                 return SUCCESSFUL;
             } catch (Exception e) {
-                Log.error("Failed to delete account", e);
+                LogBack.error("Failed to delete account", e);
                 return FAILED;
             }
         }
@@ -103,7 +103,7 @@ public class AuthCommand implements Callable<Integer> {
                 AccountStorage storage = new AccountStorage(KMCLPath.getKmclPath().resolve("accounts"));
                 var accounts = storage.list();
                 if (accounts.isEmpty()) {
-                    Log.info("No account");
+                    LogBack.info("No account");
                     return SUCCESSFUL;
                 }
                 var current = storage.getCurrent();
@@ -115,7 +115,7 @@ public class AuthCommand implements Callable<Integer> {
                 IO.println(table.render());
                 return SUCCESSFUL;
             } catch (Exception e) {
-                Log.error("Failed to list accounts", e);
+                LogBack.error("Failed to list accounts", e);
                 return FAILED;
             }
         }
@@ -132,16 +132,16 @@ public class AuthCommand implements Callable<Integer> {
                 AccountStorage storage = new AccountStorage(KMCLPath.getKmclPath().resolve("accounts"));
                 if (player == null) {
                     storage.getCurrent().ifPresentOrElse(
-                            name -> Log.info("Current account: {}", name),
-                            () -> Log.info("No account in use")
+                            name -> LogBack.info("Current account: {}", name),
+                            () -> LogBack.info("No account in use")
                     );
                     return SUCCESSFUL;
                 }
                 storage.setCurrent(player);
-                Log.info("Now using account: {}", player);
+                LogBack.info("Now using account: {}", player);
                 return SUCCESSFUL;
             } catch (Exception e) {
-                Log.error("Failed to set current account", e);
+                LogBack.error("Failed to set current account", e);
                 return FAILED;
             }
         }

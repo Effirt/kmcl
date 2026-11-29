@@ -1,11 +1,11 @@
 package cd.cc.effirt.kinastminecraftlauncher.download.loader;
 
 import cd.cc.effirt.kinastminecraftlauncher.KMCLPath;
+import cd.cc.effirt.kinastminecraftlauncher.LogBack;
 import cd.cc.effirt.kinastminecraftlauncher.download.VersionDownloader;
 import cd.cc.effirt.kinastminecraftlauncher.download.VersionJSONParser;
 import cd.cc.effirt.kinastminecraftlauncher.instance.InstanceInfoRecord;
 import cd.cc.effirt.kinastminecraftlauncher.instance.InstanceRegistry;
-import cd.cc.effirt.auroralib.Log;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
@@ -42,14 +42,14 @@ public class Loaders {
                 toWrite = VersionJSONParser.resolve(loaderJson, source);
             }
         } catch (IOException e) {
-            Log.warn("Could not flatten inheritsFrom for '{}' ({}); writing as-is",
+            LogBack.warn("Could not flatten inheritsFrom for '{}' ({}); writing as-is",
                     instanceName, e.getMessage());
             toWrite = loaderJson.deepCopy();
         }
         if (!toWrite.has("id")) toWrite.addProperty("id", instanceName);
         Files.writeString(target, toWrite.toString(), StandardCharsets.UTF_8);
 
-        Log.info("Wrote instance version json: {}", target);
+        LogBack.info("Wrote instance version json: {}", target);
         return target;
     }
 

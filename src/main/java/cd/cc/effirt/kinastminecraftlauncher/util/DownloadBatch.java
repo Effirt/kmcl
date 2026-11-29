@@ -1,6 +1,6 @@
 package cd.cc.effirt.kinastminecraftlauncher.util;
 
-import cd.cc.effirt.auroralib.Log;
+import cd.cc.effirt.kinastminecraftlauncher.LogBack;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -54,7 +54,7 @@ public class DownloadBatch {
                 }
             }
             if (i + 1 < candidates.size()) {
-                Log.warn("Source failed, trying mirror: {} -> {}", url, candidates.get(i + 1));
+                LogBack.warn("Source failed, trying mirror: {} -> {}", url, candidates.get(i + 1));
             }
         }
         throw last != null ? last : new IOException("Download failed: " + t.url());
@@ -62,7 +62,7 @@ public class DownloadBatch {
 
     public static void run(List<Task> tasks, int maxAttempts, String label) throws IOException {
         if (tasks.isEmpty()) {
-            Log.info("[{}] Is empty", label);
+            LogBack.info("[{}] Is empty", label);
             return;
         }
 
@@ -76,7 +76,7 @@ public class DownloadBatch {
             }
             toDo.add(t);
         }
-        Log.info("[{}] Downloading {} files, {} skip...", label, toDo.size(), skipped);
+        LogBack.info("[{}] Downloading {} files, {} skip...", label, toDo.size(), skipped);
 
         int total = toDo.size();
         var done = new AtomicInteger();
@@ -107,7 +107,7 @@ public class DownloadBatch {
                             Thread.currentThread().interrupt();
                         } catch (Exception e) {
                             errors.add(e);
-                            Log.error("Failed: {}", t.url(), e);
+                            LogBack.error("Failed: {}", t.url(), e);
                         }
                     });
             }

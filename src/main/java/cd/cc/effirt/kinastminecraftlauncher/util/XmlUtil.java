@@ -1,6 +1,6 @@
 package cd.cc.effirt.kinastminecraftlauncher.util;
 
-import cd.cc.effirt.auroralib.Log;
+import cd.cc.effirt.kinastminecraftlauncher.LogBack;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.ByteArrayInputStream;
@@ -25,7 +25,7 @@ public class XmlUtil {
                 if (!v.isEmpty()) out.add(v);
             }
         } catch (Exception e) {
-            Log.warn("Failed to parse maven-metadata.xml: {}", e.getMessage());
+            LogBack.warn("Failed to parse maven-metadata.xml: {}", e.getMessage());
         }
         return out;
     }

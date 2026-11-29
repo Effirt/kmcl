@@ -1,6 +1,6 @@
 package cd.cc.effirt.kinastminecraftlauncher.minecraft;
 
-import cd.cc.effirt.auroralib.Log;
+import cd.cc.effirt.kinastminecraftlauncher.LogBack;
 import cd.cc.effirt.kinastminecraftlauncher.download.VersionManifest;
 import cd.cc.effirt.auroralib.Table;
 
@@ -10,11 +10,11 @@ public class MinecraftVersionList {
 
     public static void print(String[][] rows) {
         if (rows == null) {
-            Log.error("Failed to fetch version manifest from Mojang.");
+            LogBack.error("Failed to fetch version manifest from Mojang.");
             return;
         }
         if (rows.length == 0) {
-            Log.error("Version manifest contained no matching entries.");
+            LogBack.error("Version manifest contained no matching entries.");
             return;
         }
 

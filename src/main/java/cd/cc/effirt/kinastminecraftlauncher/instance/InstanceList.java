@@ -1,7 +1,7 @@
 package cd.cc.effirt.kinastminecraftlauncher.instance;
 
-import cd.cc.effirt.auroralib.Log;
 import cd.cc.effirt.auroralib.Table;
+import cd.cc.effirt.kinastminecraftlauncher.LogBack;
 
 import java.io.IOException;
 import java.util.Map;
@@ -12,12 +12,12 @@ public class InstanceList {
         try {
             all = InstanceRegistry.loadAll();
         } catch (IOException e) {
-            Log.error("Failed to read instances.json", e);
+            LogBack.error("Failed to read instances.json", e);
             return;
         }
 
         if (all.isEmpty()) {
-            Log.info("No installed instance found");
+            LogBack.info("No installed instance found");
             return;
         }
 

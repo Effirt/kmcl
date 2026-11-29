@@ -1,8 +1,8 @@
 package cd.cc.effirt.kinastminecraftlauncher.download;
 
 import cd.cc.effirt.kinastminecraftlauncher.KMCLPath;
+import cd.cc.effirt.kinastminecraftlauncher.LogBack;
 import cd.cc.effirt.kinastminecraftlauncher.util.DownloadBatch;
-import cd.cc.effirt.auroralib.Log;
 import cd.cc.effirt.kinastminecraftlauncher.util.Http;
 import cd.cc.effirt.kinastminecraftlauncher.util.ProgressBar;
 import com.google.gson.JsonParser;
@@ -41,7 +41,7 @@ public class AssetInstaller {
         }
         Files.deleteIfExists(dest);
 
-        Log.info("Downloading log config '{}'...", file.id());
+        LogBack.info("Downloading log config '{}'...", file.id());
         IOException last = null;
         for (int attempt = 1; attempt <= maxAttempts; attempt++) {
             try (var pb = new ProgressBar()) {
@@ -51,7 +51,7 @@ public class AssetInstaller {
             } catch (IOException e) {
                 last = e;
                 Files.deleteIfExists(dest);
-                Log.warn("Attempt {}/{}: {}", attempt, maxAttempts, e.getMessage());
+                LogBack.warn("Attempt {}/{}: {}", attempt, maxAttempts, e.getMessage());
                 continue;
             }
             if (file.size() <= 0 || Files.size(dest) == file.size()) return;
@@ -60,7 +60,7 @@ public class AssetInstaller {
             Files.deleteIfExists(dest);
             last = new IOException("log config size mismatch (want " + file.size()
                     + ", got " + actual + ")");
-            Log.warn("Attempt {}/{}: {}", attempt, maxAttempts, last.getMessage());
+            LogBack.warn("Attempt {}/{}: {}", attempt, maxAttempts, last.getMessage());
         }
         throw last != null ? last : new IOException("Download failed: " + file.url());
     }
@@ -71,7 +71,7 @@ public class AssetInstaller {
             throws IOException {
         var ai = info.assetIndex();
         if (ai == null || ai.url() == null) {
-            Log.warn("No assetIndex");
+            LogBack.warn("No assetIndex");
             return;
         }
 
@@ -86,7 +86,7 @@ public class AssetInstaller {
         try (var r = Files.newBufferedReader(indexFile, StandardCharsets.UTF_8)) {
             var objects = JsonParser.parseReader(r).getAsJsonObject().getAsJsonObject("objects");
             if (objects == null) {
-                Log.warn("No 'objects' in asset index {}", ai.id());
+                LogBack.warn("No 'objects' in asset index {}", ai.id());
                 return;
             }
             for (var e : objects.entrySet()) {
@@ -101,7 +101,7 @@ public class AssetInstaller {
             }
         }
 
-        Log.info("Installing {} asset objects from index '{}'...", tasks.size(), ai.id());
+        LogBack.info("Installing {} asset objects from index '{}'...", tasks.size(), ai.id());
         DownloadBatch.run(new ArrayList<>(tasks.values()), maxAttempts, "assets");
     }
 
@@ -109,7 +109,7 @@ public class AssetInstaller {
             throws IOException {
         if (Files.exists(target) && (ai.size() <= 0 || Files.size(target) == ai.size())) return;
 
-        Log.info("Downloading asset index '{}'...", ai.id());
+        LogBack.info("Downloading asset index '{}'...", ai.id());
         IOException last = null;
         for (int attempt = 1; attempt <= maxAttempts; attempt++) {
             try (var pb = new ProgressBar()) {
@@ -119,7 +119,7 @@ public class AssetInstaller {
             } catch (IOException e) {
                 last = e;
                 Files.deleteIfExists(target);
-                Log.warn("Attempt {}/{}: {}", attempt, maxAttempts, e.getMessage());
+                LogBack.warn("Attempt {}/{}: {}", attempt, maxAttempts, e.getMessage());
                 continue;
             }
 
@@ -129,7 +129,7 @@ public class AssetInstaller {
             Files.deleteIfExists(target);
             last = new IOException("index size mismatch (want " + ai.size()
                     + ", got " + actual + ")");
-            Log.warn("Attempt {}/{}: {}", attempt, maxAttempts, last.getMessage());
+            LogBack.warn("Attempt {}/{}: {}", attempt, maxAttempts, last.getMessage());
         }
         throw last != null ? last : new IOException("Download failed: " + ai.url());
     }

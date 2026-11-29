@@ -1,8 +1,8 @@
 package cd.cc.effirt.kinastminecraftlauncher.note;
 
-import cd.cc.effirt.auroralib.Log;
 import cd.cc.effirt.auroralib.Table;
 import cd.cc.effirt.kinastminecraftlauncher.KMCLPath;
+import cd.cc.effirt.kinastminecraftlauncher.LogBack;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -71,11 +71,11 @@ public class NoteStorage {
         try {
             notes = loadAll();
         } catch (IOException e) {
-            Log.error("Failed to read notes from '{}'", KMCLPath.getKmclPath().resolve("notes"), e);
+            LogBack.error("Failed to read notes from '{}'", KMCLPath.getKmclPath().resolve("notes"), e);
             return;
         }
         if (notes.isEmpty()) {
-            Log.info("No note found");
+            LogBack.info("No note found");
             return;
         }
 

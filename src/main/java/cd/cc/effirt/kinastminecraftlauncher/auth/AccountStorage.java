@@ -1,7 +1,7 @@
 package cd.cc.effirt.kinastminecraftlauncher.auth;
 
 import cd.cc.effirt.kinastminecraftlauncher.KMCLPath;
-import cd.cc.effirt.auroralib.Log;
+import cd.cc.effirt.kinastminecraftlauncher.LogBack;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonSyntaxException;
@@ -42,7 +42,7 @@ public class AccountStorage {
                 Account acc = read(p);
                 if (acc != null) result.add(acc);
             } catch (Exception e) {
-                Log.warn("Skip broken account file {}: {}", p, e.getMessage());
+                LogBack.warn("Skip broken account file {}: {}", p, e.getMessage());
             }
         }
         result.sort((a, b) -> a.name().compareToIgnoreCase(b.name()));

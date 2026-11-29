@@ -1,8 +1,8 @@
 package cd.cc.effirt.kinastminecraftlauncher.instance;
 
 import cd.cc.effirt.kinastminecraftlauncher.KMCLPath;
+import cd.cc.effirt.kinastminecraftlauncher.LogBack;
 import cd.cc.effirt.kinastminecraftlauncher.util.FilesUtil;
-import cd.cc.effirt.auroralib.Log;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
@@ -15,9 +15,9 @@ import java.util.Map;
 public class InstanceManager {
 
     public static void rename(String oldName, String newName) throws IOException {
-        Log.info("Renaming '{}' to '{}'...", oldName, newName);
+        LogBack.info("Renaming '{}' to '{}'...", oldName, newName);
         if (oldName.equals(newName)) {
-            Log.info("Nothing to rename");
+            LogBack.info("Nothing to rename");
             return;
         }
         if (newName == null || newName.isBlank() || newName.contains("/") || newName.contains("\\")
@@ -58,17 +58,17 @@ public class InstanceManager {
                 json.addProperty("id", newName);
                 Files.writeString(jsonFile, json.toString(), StandardCharsets.UTF_8);
             } catch (Exception e) {
-                Log.warn("Failed to update id in {}: {}", jsonFile, e.getMessage());
+                LogBack.warn("Failed to update id in {}: {}", jsonFile, e.getMessage());
             }
         }
 
         InstanceRegistry.remove(oldName);
         InstanceRegistry.put(newName, info);
-        Log.info("Successfully rename '{}' to '{}'...", oldName, newName);
+        LogBack.info("Successfully rename '{}' to '{}'...", oldName, newName);
     }
 
     public static void delete(String name, boolean deleteData) throws IOException {
-        Log.info("Deleting '{}'...", name);
+        LogBack.info("Deleting '{}'...", name);
         Map<String, InstanceInfoRecord> all = InstanceRegistry.loadAll();
         if (!all.containsKey(name)) throw new IOException("Instance not found: " + name);
 
@@ -86,6 +86,6 @@ public class InstanceManager {
 
         InstanceRegistry.remove(name);
 
-        Log.info("Successfully deleted instance '{}'{}", name, deleteData ? " (data removed)" : "");
+        LogBack.info("Successfully deleted instance '{}'{}", name, deleteData ? " (data removed)" : "");
     }
 }

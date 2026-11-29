@@ -1,6 +1,7 @@
 package cd.cc.effirt.kinastminecraftlauncher.instance.launch;
 
 import cd.cc.effirt.kinastminecraftlauncher.KMCLPath;
+import cd.cc.effirt.kinastminecraftlauncher.LogBack;
 import cd.cc.effirt.kinastminecraftlauncher.VersionProvider;
 import cd.cc.effirt.kinastminecraftlauncher.auth.Account;
 import cd.cc.effirt.kinastminecraftlauncher.auth.AccountStorage;
@@ -13,7 +14,6 @@ import cd.cc.effirt.kinastminecraftlauncher.download.VersionJSONParser.VersionIn
 import cd.cc.effirt.kinastminecraftlauncher.instance.InstanceInfoRecord;
 import cd.cc.effirt.kinastminecraftlauncher.instance.InstanceRegistry;
 import cd.cc.effirt.kinastminecraftlauncher.util.JavaFinder;
-import cd.cc.effirt.auroralib.Log;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.lenni0451.commons.httpclient.HttpClient;
@@ -33,7 +33,7 @@ import java.util.regex.Pattern;
 
 public class LaunchInstance {
     private static final Pattern JWT_RA_PATTERN = Pattern.compile("eyJ[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+){1,4}");
-    private static final String LOG4J_RESOURCE = "/kmcl-log4j2.xml";
+    private static final String LOG4J_RESOURCE = "/minecraft-log4j2.xml";
     private static final String LOG4J_FILENAME = "kmcl-client.xml";
 
     public static int launch(String instanceName, Account acc) throws IOException {
@@ -67,6 +67,8 @@ public class LaunchInstance {
         String minMemoryByte = InstanceConfig.getMinMemoryByte();
         // 是否采用 version JSON 里的默认参数（kmcl.properties: defaultJvmArguments）
         boolean defaultJvmArguments = InstanceConfig.getDefaultJvmArguments();
+        boolean inheritIO = InstanceConfig.getInheritIO();
+        boolean waitForMinecraft = InstanceConfig.getWaitForMinecraft();
 
         // 3. 变量表 & classpath
         Map<String, String> vars = buildVars(instanceName, gameDir, info, acc);
@@ -180,21 +182,25 @@ public class LaunchInstance {
         }
 
         // 5. 启动
-        Log.info("Launching instance '{}' (Minecraft {}, {})...",
+        LogBack.info("Launching instance '{}' (Minecraft {}, {})...",
                 instanceName, mcVersion, loaderLabel(instInfo));
 
         ProcessBuilder pb = new ProcessBuilder(cmd);
         pb.directory(gameDir.toFile());
-        pb.inheritIO();
+        if (inheritIO) pb.inheritIO();
 
-        Log.debug("Launch argument: {}", cmd.stream()
+        LogBack.debug("Launch argument: {}", cmd.stream()
                 .map(s -> JWT_RA_PATTERN.matcher(s)
                         .replaceAll(m -> "*".repeat(m.group().length())))
                 .toList());
 
         Process proc = pb.start();
         try {
-            return proc.waitFor();
+            if (waitForMinecraft) {
+                return proc.waitFor();
+            } else {
+                return 0;
+            }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             proc.destroy();
@@ -255,7 +261,7 @@ public class LaunchInstance {
         if (parent == null || parent.isBlank()) {
             throw new IOException("version JSON declares inheritsFrom but has no target: " + jsonFile);
         }
-        Log.info("Resolving inheritsFrom '{}' for {}...", parent,
+        LogBack.info("Resolving inheritsFrom '{}' for {}...", parent,
                 instInfo == null ? jsonFile.getFileName() : instInfo.loader());
         JsonObject merged;
         try {
@@ -295,7 +301,7 @@ public class LaunchInstance {
                             JavaAuthManager.toJson(mgr));
                     new AccountStorage(KMCLPath.getKmclPath().resolve("accounts")).save(updated);
                 } catch (Exception e) {
-                    Log.error("Failed to persist refreshed token", e);
+                    LogBack.error("Failed to persist refreshed token", e);
                 }
             });
 
@@ -310,7 +316,7 @@ public class LaunchInstance {
                 String x = mgr.getXboxUserProfile().getUpToDate().getId();
                 if (x != null && !x.isBlank()) xuidVal = x;
             } catch (Exception e) {
-                Log.warn("Failed to obtain XUID: {}", e.getMessage());
+                LogBack.warn("Failed to obtain XUID: {}", e.getMessage());
             }
             v.put("auth_xuid", xuidVal);
             v.put("user_type", "msa");
@@ -409,7 +415,7 @@ public class LaunchInstance {
         if (Files.isRegularFile(clientJar)) {
             cp.add(clientJar.toString());
         } else if (!loaderProvidesClient) {
-            Log.warn("Client jar not found: {}", clientJar);
+            LogBack.warn("Client jar not found: {}", clientJar);
         }
         return new ArrayList<>(cp);
     }
@@ -480,7 +486,7 @@ public class LaunchInstance {
         List<JavaCandidateRecord> found = scanJavaCandidates();
         Path exact = pick(found, required);
         if (exact != null) {
-            Log.info("Using Java {} from '{}'", required, exact);
+            LogBack.info("Using Java {} from '{}'", required, exact);
             return exact;
         }
 
@@ -556,7 +562,7 @@ public class LaunchInstance {
     private static Path prepareLog4jConfig() {
         try (InputStream in = LaunchInstance.class.getResourceAsStream(LOG4J_RESOURCE)) {
             if (in == null) {
-                Log.debug("Log4j config resource not found: {}", LOG4J_RESOURCE);
+                LogBack.debug("Log4j config resource not found: {}", LOG4J_RESOURCE);
                 return null;
             }
             Path dir = KMCLPath.getKmclPath().resolve("assets").resolve("log_configs");
@@ -565,7 +571,7 @@ public class LaunchInstance {
             Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
             return target;
         } catch (IOException e) {
-            Log.warn("Failed to extract log4j config: {}", e.getMessage());
+            LogBack.warn("Failed to extract log4j config: {}", e.getMessage());
             return null;
         }
     }

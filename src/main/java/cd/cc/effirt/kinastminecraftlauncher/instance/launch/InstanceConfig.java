@@ -1,7 +1,7 @@
 package cd.cc.effirt.kinastminecraftlauncher.instance.launch;
 
-import cd.cc.effirt.auroralib.Log;
 import cd.cc.effirt.kinastminecraftlauncher.KMCLPath;
+import cd.cc.effirt.kinastminecraftlauncher.LogBack;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -24,7 +24,7 @@ public class InstanceConfig {
             try (BufferedReader br = Files.newBufferedReader(config, StandardCharsets.UTF_8)) {
                 p.load(br);
             } catch (IOException e) {
-                Log.error("Failed to read instance config", e);
+                LogBack.error("Failed to read instance config", e);
             }
         } else {
             p.setProperty("java", "");
@@ -33,13 +33,15 @@ public class InstanceConfig {
             p.setProperty("minMemoryByte", "");
             p.setProperty("maxMemoryByte", "");
             p.setProperty("defaultJvmArguments", "true");
+            p.setProperty("inheritIO", "true");
+            p.setProperty("waitForMinecraft", "true");
             try {
                 Files.createDirectories(gameDir);
                 try (Writer w = Files.newBufferedWriter(config, StandardCharsets.UTF_8)) {
                     p.store(w, null);
                 }
             } catch (IOException e) {
-                Log.error("Failed to write instance config", e);
+                LogBack.error("Failed to write instance config", e);
             }
         }
     }
@@ -64,13 +66,37 @@ public class InstanceConfig {
         return p.getProperty("maxMemoryByte", null);
     }
 
+    public static boolean getInheritIO() {
+        String s = p.getProperty("inheritIO");
+        return switch (s) {
+            case "true" -> true;
+            case "false" -> false;
+            default -> {
+                LogBack.warn("Invalid value '{}'", s);
+                yield true;
+            }
+        };
+    }
+
+    public static boolean getWaitForMinecraft() {
+        String s = p.getProperty("waitForMinecraft");
+        return switch (s) {
+            case "true" -> true;
+            case "false" -> false;
+            default -> {
+                LogBack.warn("Invalid value '{}'", s);
+                yield true;
+            }
+        };
+    }
+
     public static boolean getDefaultJvmArguments() {
         String s = p.getProperty("defaultJvmArguments");
         return switch (s) {
             case "true" -> true;
             case "false" -> false;
             default -> {
-                Log.warn("Invalid value '{}'", p.getProperty("defaultJvmArguments"));
+                LogBack.warn("Invalid value '{}'", s);
                 yield true;
             }
         };

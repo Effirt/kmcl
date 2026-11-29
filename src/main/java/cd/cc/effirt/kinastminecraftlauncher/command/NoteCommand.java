@@ -1,6 +1,6 @@
 package cd.cc.effirt.kinastminecraftlauncher.command;
 
-import cd.cc.effirt.auroralib.Log;
+import cd.cc.effirt.kinastminecraftlauncher.LogBack;
 import cd.cc.effirt.kinastminecraftlauncher.note.NoteRecord;
 import cd.cc.effirt.kinastminecraftlauncher.note.NoteStorage;
 import picocli.CommandLine.Command;
@@ -61,17 +61,17 @@ public class NoteCommand implements Callable<Integer> {
             String content = String.join(" ", context);
             try {
                 if (!force && NoteStorage.exists(title)) {
-                    Log.error("Note already exists: {} (use --force to overwrite)", title);
+                    LogBack.error("Note already exists: {} (use --force to overwrite)", title);
                     return FAILED;
                 }
                 NoteStorage.write(title, content);
-                Log.info("Saved note '{}'", title.trim());
+                LogBack.info("Saved note '{}'", title.trim());
                 return SUCCESSFUL;
             } catch (IllegalArgumentException e) {
-                Log.error(e.getMessage());
+                LogBack.error(e.getMessage());
                 return USAGE;
             } catch (IOException e) {
-                Log.error("Failed to write note '{}'", title, e);
+                LogBack.error("Failed to write note '{}'", title, e);
                 return FAILED;
             }
         }
@@ -88,17 +88,17 @@ public class NoteCommand implements Callable<Integer> {
         public Integer call() {
             try {
                 if (!NoteStorage.exists(title)) {
-                    Log.error("Note not found: {}", title);
+                    LogBack.error("Note not found: {}", title);
                     return FAILED;
                 }
                 NoteRecord note = NoteStorage.load(title);
                 IO.println(note.context().stripTrailing());
                 return SUCCESSFUL;
             } catch (IllegalArgumentException e) {
-                Log.error(e.getMessage());
+                LogBack.error(e.getMessage());
                 return USAGE;
             } catch (IOException e) {
-                Log.error("Failed to read note '{}'", title, e);
+                LogBack.error("Failed to read note '{}'", title, e);
                 return FAILED;
             }
         }
@@ -115,16 +115,16 @@ public class NoteCommand implements Callable<Integer> {
         public Integer call() {
             try {
                 if (!NoteStorage.delete(title)) {
-                    Log.error("Note not found: {}", title);
+                    LogBack.error("Note not found: {}", title);
                     return FAILED;
                 }
-                Log.info("Deleted note '{}'", title.trim());
+                LogBack.info("Deleted note '{}'", title.trim());
                 return SUCCESSFUL;
             } catch (IllegalArgumentException e) {
-                Log.error(e.getMessage());
+                LogBack.error(e.getMessage());
                 return USAGE;
             } catch (IOException e) {
-                Log.error("Failed to delete note '{}'", title, e);
+                LogBack.error("Failed to delete note '{}'", title, e);
                 return FAILED;
             }
         }

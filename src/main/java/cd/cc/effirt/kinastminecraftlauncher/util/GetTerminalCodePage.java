@@ -1,6 +1,6 @@
 package cd.cc.effirt.kinastminecraftlauncher.util;
 
-import cd.cc.effirt.auroralib.Log;
+import cd.cc.effirt.kinastminecraftlauncher.LogBack;
 
 import java.lang.foreign.*;
 import java.lang.invoke.MethodHandle;
@@ -16,8 +16,8 @@ public class GetTerminalCodePage {
             FunctionDescriptor fd = FunctionDescriptor.of(ValueLayout.JAVA_INT);
             MethodHandle mh = linker.downcallHandle(kernel32.findOrThrow("GetConsoleOutputCP"), fd);
             return (int) mh.invoke();
-        } catch (Throwable e) {
-            Log.debug("Failed to get code page", e);
+        } catch (Throwable t) {
+            LogBack.warn("Failed to get code page", t);
             return 0;
         }
     }

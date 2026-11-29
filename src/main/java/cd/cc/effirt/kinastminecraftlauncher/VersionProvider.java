@@ -5,7 +5,6 @@ import java.io.InputStream;
 import java.time.Year;
 import java.util.Properties;
 
-import cd.cc.effirt.auroralib.Log;
 import picocli.CommandLine;
 
 public class VersionProvider implements CommandLine.IVersionProvider {
@@ -24,7 +23,7 @@ public class VersionProvider implements CommandLine.IVersionProvider {
             String s = p.getProperty("version");
             return (s == null || s.isBlank()) ? "0.0.0" : s;
         } catch (IOException e) {
-            Log.error("Failed to read '{}'", VERSION_RESOURCE, e);
+            LogBack.error("Failed to read '{}'", VERSION_RESOURCE, e);
             return "0.0.0";
         }
     }

@@ -1,6 +1,6 @@
 package cd.cc.effirt.kinastminecraftlauncher.download;
 
-import cd.cc.effirt.auroralib.Log;
+import cd.cc.effirt.kinastminecraftlauncher.LogBack;
 import cd.cc.effirt.kinastminecraftlauncher.util.Http;
 import cd.cc.effirt.kinastminecraftlauncher.util.ProgressBar;
 import com.google.gson.JsonArray;
@@ -42,7 +42,7 @@ public class VersionManifest {
                     str(v, "releaseTime"),
             };
         } catch (RuntimeException e) {
-            Log.error("Malformed version entry", e);
+            LogBack.error("Malformed version entry", e);
             return null;
         }
     }
@@ -64,19 +64,19 @@ public class VersionManifest {
             cacheAt = now;
             return cache;
         } catch (RuntimeException e) {
-            Log.error("Failed to parse version_manifest.json", e);
+            LogBack.error("Failed to parse version_manifest.json", e);
             return null;
         }
     }
 
     private static String fetchRaw() {
-        Log.info("Getting manifest...");
+        LogBack.info("Getting manifest...");
         try (ProgressBar pb = new ProgressBar()) {
             pb.setCustomText("version_manifest.json");
             pb.start();
             return Http.get(MANIFEST_URL, pb);
         } catch (IOException e) {
-            Log.error("Failed to get manifest", e);
+            LogBack.error("Failed to get manifest", e);
             return null;
         }
     }

@@ -1,7 +1,5 @@
 package cd.cc.effirt.kinastminecraftlauncher;
 
-import cd.cc.effirt.auroralib.Log;
-
 import java.nio.file.Path;
 
 public class KMCLPath {
@@ -14,7 +12,7 @@ public class KMCLPath {
         } else {
             p = Path.of(KMCL_PATH).resolve(".kmcl").toAbsolutePath().normalize();
         }
-        Log.debug("Kmcl path in '{}'", p);
+        LogBack.debug("Kmcl path in '{}'", p);
         return p;
     }
 }

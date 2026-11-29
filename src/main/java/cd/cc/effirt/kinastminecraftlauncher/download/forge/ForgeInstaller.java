@@ -1,6 +1,7 @@
 package cd.cc.effirt.kinastminecraftlauncher.download.forge;
 
 import cd.cc.effirt.kinastminecraftlauncher.KMCLPath;
+import cd.cc.effirt.kinastminecraftlauncher.LogBack;
 import cd.cc.effirt.kinastminecraftlauncher.download.InstallerRecords;
 import cd.cc.effirt.kinastminecraftlauncher.download.ProcessorRecords;
 import cd.cc.effirt.kinastminecraftlauncher.download.VersionDownloader;
@@ -10,7 +11,6 @@ import cd.cc.effirt.kinastminecraftlauncher.util.JavaFinder;
 import cd.cc.effirt.kinastminecraftlauncher.util.Mirrors;
 import cd.cc.effirt.kinastminecraftlauncher.util.ProgressBar;
 import cd.cc.effirt.kinastminecraftlauncher.util.XmlUtil;
-import cd.cc.effirt.auroralib.Log;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -87,7 +87,7 @@ public class ForgeInstaller {
             }
         }
 
-        Log.info("Forge Loader version: {}", loader);
+        LogBack.info("Forge Loader version: {}", loader);
         // 直接使用缓存里的原始安装器，不再生成改写过的 -mirror.jar 副本：
         // native-image 下对缓存目录里已有文件做覆盖写入会报 AccessDenied，
         // 而 installer 自身依赖的地址在可达网络上都能直连。
@@ -104,7 +104,7 @@ public class ForgeInstaller {
         boolean modern = embedded != null
                 && InstallerRecords.readJsonFromZip(runnable, "version.json") != null;
         if (!modern) {
-            Log.info("Legacy Forge installer (no processors), installing statically...");
+            LogBack.info("Legacy Forge installer (no processors), installing statically...");
             JsonObject legacyJson = staticVersionJson(installProfile, embedded, mcVersion, loader);
             // SimpleInstaller（1.8.9 等）把 universal jar 打包在安装器内部，
             // 它的版本 json 只声明了 net.minecraftforge:forge 库而没有可访问的 URL，
@@ -113,7 +113,7 @@ public class ForgeInstaller {
             Path target = Loaders.writeInstanceJson(instanceName, mcVersion, legacyJson, Loaders.mojang());
             saveInstallProfile(instanceName, mcVersion, installProfile);
             Loaders.register(instanceName, mcVersion, "forge", loader);
-            Log.info("Forge {} mapped to instance '{}'", loader, instanceName);
+            LogBack.info("Forge {} mapped to instance '{}'", loader, instanceName);
             return target;
         }
 
@@ -124,7 +124,7 @@ public class ForgeInstaller {
 
         JsonObject loaderJson;
         if (!processed) {
-            Log.warn("Forge installer did not complete; installing statically from install_profile");
+            LogBack.warn("Forge installer did not complete; installing statically from install_profile");
             loaderJson = staticVersionJson(installProfile, embedded, mcVersion, loader);
         } else {
             loaderJson = embedded;
@@ -133,7 +133,7 @@ public class ForgeInstaller {
         Path target = Loaders.writeInstanceJson(instanceName, mcVersion, loaderJson, Loaders.mojang());
         saveInstallProfile(instanceName, mcVersion, installProfile);
         Loaders.register(instanceName, mcVersion, "forge", loader);
-        Log.info("Forge {} mapped to instance '{}' (processors {})",
+        LogBack.info("Forge {} mapped to instance '{}' (processors {})",
                 loader, instanceName, processed ? "executed" : "skipped");
         return target;
     }
@@ -170,7 +170,7 @@ public class ForgeInstaller {
             }
             return null;
         } catch (IOException e) {
-            Log.warn("Forge promotions unreachable: {}", e.getMessage());
+            LogBack.warn("Forge promotions unreachable: {}", e.getMessage());
             return null;
         }
     }
@@ -180,7 +180,7 @@ public class ForgeInstaller {
         for (String meta : new String[]{FORGE_META, BMCLAPI_FORGE_META}) {
             try {
                 List<String> out = new ArrayList<>();
-                Log.info("Getting Forge loader list...");
+                LogBack.info("Getting Forge loader list...");
                 for (String tag : XmlUtil.readVersionTags(Http.get(meta))) {
                     String prefix = mcVersion + "-";
                     if (tag.startsWith(prefix)) {
@@ -189,11 +189,11 @@ public class ForgeInstaller {
                     }
                 }
                 if (!out.isEmpty()) {
-                    Log.info("Getting {} Forge builds for {}", out.size(), mcVersion);
+                    LogBack.info("Getting {} Forge builds for {}", out.size(), mcVersion);
                     return out;
                 }
             } catch (IOException e) {
-                Log.warn("{} unreachable: {}", meta, e.getMessage());
+                LogBack.warn("{} unreachable: {}", meta, e.getMessage());
             }
         }
         return List.of();
@@ -260,14 +260,14 @@ public class ForgeInstaller {
         String fileName = "forge-" + vpath + "-installer.jar";
         Path target = KMCLPath.getKmclPath().resolve("cache").resolve(fileName);
         if (Files.isRegularFile(target) && Files.size(target) > 64 * 1024) {
-            Log.info("Using cached Forge installer '{}'", fileName);
+            LogBack.info("Using cached Forge installer '{}'", fileName);
             return target;
         }
 
         String rel = vpath + "/" + fileName;
         String bmcl = BMCLAPI_FORGE_MAVEN + rel;
         String official = FORGE_MAVEN + rel;
-        Log.info("Downloading Forge installer...");
+        LogBack.info("Downloading Forge installer...");
         IOException first = null;
         for (String url : new String[]{official, bmcl}) {
             try {
@@ -283,7 +283,7 @@ public class ForgeInstaller {
             } catch (IOException e) {
                 first = first == null ? e : first;
                 Files.deleteIfExists(target);
-                Log.warn("Failed: {} ({})", url, e.getMessage());
+                LogBack.warn("Failed: {} ({})", url, e.getMessage());
             }
         }
         throw new IOException("Failed to download Forge installer " + fileName, first);
@@ -306,14 +306,14 @@ public class ForgeInstaller {
             wanted.addAll(p.classpath());
         }
         if (wanted.isEmpty()) {
-            Log.info("No processors listed in install_profile.json");
+            LogBack.info("No processors listed in install_profile.json");
             return;
         }
 
         Path libsDir = KMCLPath.getKmclPath().resolve("libraries");
         String installerName = installer.getFileName().toString();
         int fetched = 0;
-        Log.info("Downloading libraries...");
+        LogBack.info("Downloading libraries...");
         for (String coord : wanted) {
             if (isGenerated(coord)) continue;
             Path dest = libsDir.resolve(mavenPath(coord));
@@ -343,12 +343,12 @@ public class ForgeInstaller {
                 if (last != null) throw last;
             } catch (IOException e) {
                 Files.deleteIfExists(dest);
-                Log.warn("Failed to pre-download processor library {}: {}", coord, e.getMessage());
+                LogBack.warn("Failed to pre-download processor library {}: {}", coord, e.getMessage());
                 continue;
             }
             fetched++;
         }
-        Log.info("Pre-fetched {} processor libraries for {} processors", fetched, processors.size());
+        LogBack.info("Pre-fetched {} processor libraries for {} processors", fetched, processors.size());
     }
 
     private static boolean isGenerated(String coord) {
@@ -387,7 +387,7 @@ public class ForgeInstaller {
         JsonObject downloads = vanilla.getAsJsonObject("downloads");
         JsonObject client = downloads == null ? null : downloads.getAsJsonObject("client");
         if (client == null || !client.has("url")) {
-            Log.warn("No downloads.client for {}; Forge installer may refuse", mcVersion);
+            LogBack.warn("No downloads.client for {}; Forge installer may refuse", mcVersion);
             return;
         }
         Files.createDirectories(dest.getParent());
@@ -404,7 +404,7 @@ public class ForgeInstaller {
             if (!mirrored.equals(official)) candidates.add(mirrored);
         }
 
-        Log.info("Downloading vanilla client jar for Forge...");
+        LogBack.info("Downloading vanilla client jar for Forge...");
         try (ProgressBar pb = new ProgressBar()) {
             pb.setCustomText(mcVersion + ".jar");
             pb.start();
@@ -418,7 +418,7 @@ public class ForgeInstaller {
                 } catch (IOException e) {
                     last = e;
                     Files.deleteIfExists(dest);
-                    Log.warn("Failed: {} ({})", url, e.getMessage());
+                    LogBack.warn("Failed: {} ({})", url, e.getMessage());
                 }
             }
             throw new IOException("Failed to download vanilla client jar for " + mcVersion, last);
@@ -433,7 +433,7 @@ public class ForgeInstaller {
 
         Path profiles = root.resolve("launcher_profiles.json");
         if (!Files.exists(profiles)) {
-            Log.info("Creating launcher_profiles.json...");
+            LogBack.info("Creating launcher_profiles.json...");
             Files.writeString(profiles, """
                     {
                       "profiles": {},
@@ -444,7 +444,7 @@ public class ForgeInstaller {
         }
 
         Path java = JavaFinder.findAny();
-        Log.info("Running Forge installer with '{}'...", java);
+        LogBack.info("Running Forge installer with '{}'...", java);
         try (ProgressBar prb = new ProgressBar()) {
             prb.setSpinner(true);
             prb.setProgressBar(false);
@@ -481,7 +481,7 @@ public class ForgeInstaller {
             try {
                 int code = proc.waitFor();
                 if (code != 0) {
-                    Log.warn("Forge installer exited with code {}", code);
+                    LogBack.warn("Forge installer exited with code {}", code);
                     return false;
                 }
                 return true;
@@ -669,7 +669,7 @@ public class ForgeInstaller {
                 }
             }
             if (entry == null) {
-                Log.warn("Universal jar '{}' not found inside Forge installer", filePath);
+                LogBack.warn("Universal jar '{}' not found inside Forge installer", filePath);
                 return;
             }
             Files.createDirectories(dest.getParent());
@@ -677,7 +677,7 @@ public class ForgeInstaller {
                 Files.copy(in, dest, StandardCopyOption.REPLACE_EXISTING);
             }
         }
-        Log.info("Extracted Forge universal jar -> {}", rel);
+        LogBack.info("Extracted Forge universal jar -> {}", rel);
     }
 
     /** 读取 JSON 字符串字段；缺失或 null 时返回 {@code null}。 */
@@ -695,7 +695,7 @@ public class ForgeInstaller {
             Files.writeString(dir.resolve(mcVersion + ".install.json"),
                     installProfile.toString(), StandardCharsets.UTF_8);
         } catch (IOException e) {
-            Log.warn("Failed to save install profile: {}", e.getMessage());
+            LogBack.warn("Failed to save install profile: {}", e.getMessage());
         }
     }
 }

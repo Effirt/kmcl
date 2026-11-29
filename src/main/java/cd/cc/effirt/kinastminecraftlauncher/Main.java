@@ -7,7 +7,6 @@ import cd.cc.effirt.kinastminecraftlauncher.command.InstanceCommand;
 import cd.cc.effirt.kinastminecraftlauncher.command.NoteCommand;
 import cd.cc.effirt.kinastminecraftlauncher.command.VersionCommand;
 import cd.cc.effirt.kinastminecraftlauncher.instance.launch.LaunchInstance;
-import cd.cc.effirt.auroralib.Log;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Parameters;
@@ -36,7 +35,7 @@ public class Main implements Callable<Integer> {
     static void main(String[] args) {
         CommandLine cl = new CommandLine(new Main());
         cl.setParameterExceptionHandler((e, _) -> {
-            Log.error(e.getMessage());
+            LogBack.error(e.getMessage());
             e.getCommandLine().usage(System.err);
             return USAGE;
         });
@@ -51,15 +50,15 @@ public class Main implements Callable<Integer> {
         }
         try {
             Account acc = AccountStorage.getAccount();
-            Log.info("Using account: {}", acc);
+            LogBack.info("Using account: {}", acc);
             int code = LaunchInstance.launch(instanceName, acc);
-            Log.info("Minecraft exit code: {}", code);
+            LogBack.info("Minecraft exit code: {}", code);
             return code == 0 ? SUCCESSFUL : FAILED;
         } catch (IllegalArgumentException e) {
-            Log.error(e.getMessage());
+            LogBack.error(e.getMessage());
             return FAILED;
         } catch (IOException e) {
-            Log.error("Failed to launch instance '{}'", instanceName, e);
+            LogBack.error("Failed to launch instance '{}'", instanceName, e);
             return FAILED;
         }
     }

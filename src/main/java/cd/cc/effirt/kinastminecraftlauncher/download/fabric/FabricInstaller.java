@@ -1,10 +1,10 @@
 package cd.cc.effirt.kinastminecraftlauncher.download.fabric;
 
 import cd.cc.effirt.kinastminecraftlauncher.KMCLPath;
+import cd.cc.effirt.kinastminecraftlauncher.LogBack;
 import cd.cc.effirt.kinastminecraftlauncher.download.VersionDownloader;
 import cd.cc.effirt.kinastminecraftlauncher.download.loader.Loaders;
 import cd.cc.effirt.kinastminecraftlauncher.exception.VersionNotFoundException;
-import cd.cc.effirt.auroralib.Log;
 import cd.cc.effirt.kinastminecraftlauncher.util.Http;
 import com.google.gson.*;
 
@@ -27,7 +27,7 @@ public class FabricInstaller {
                 ? resolveLatestStableLoader(mcVersion)
                 : requestedLoader.trim();
 
-        Log.info("Fabric Loader version: {}", loader);
+        LogBack.info("Fabric Loader version: {}", loader);
 
         JsonObject profile = fetchProfile(mcVersion, loader);
         JsonObject vanilla = VersionDownloader.fetchVanillaJson(mcVersion);
@@ -61,7 +61,7 @@ public class FabricInstaller {
     // ---------- Loader 解析 ----------
 
     private static String resolveLatestStableLoader(String mcVersion) throws IOException {
-        Log.info("Getting Fabric loader list...");
+        LogBack.info("Getting Fabric loader list...");
         JsonArray loaders = parseArray(Http.get(META + mcVersion), "fabric loader list " + mcVersion);
 
         for (JsonElement el : loaders) {

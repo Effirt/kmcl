@@ -1,8 +1,8 @@
 package cd.cc.effirt.kinastminecraftlauncher.download;
 
+import cd.cc.effirt.kinastminecraftlauncher.LogBack;
 import cd.cc.effirt.kinastminecraftlauncher.util.DownloadBatch;
 import cd.cc.effirt.kinastminecraftlauncher.util.Mirrors;
-import cd.cc.effirt.auroralib.Log;
 import cd.cc.effirt.kinastminecraftlauncher.KMCLPath;
 import cd.cc.effirt.kinastminecraftlauncher.util.ProgressBar;
 
@@ -97,7 +97,7 @@ public class VersionInstaller {
         var dest = KMCLPath.getKmclPath().resolve("versions").resolve(instanceName).resolve(jarName);
         Files.createDirectories(dest.getParent());
 
-        Log.info("Downloading {}.jar...", mcVersion);
+        LogBack.info("Downloading {}.jar...", mcVersion);
         try (var pb = new ProgressBar()) {
             pb.setCustomText(mcVersion + ".jar");
             pb.start();
@@ -182,7 +182,7 @@ public class VersionInstaller {
                 // jopt-simple / vecmath / trove4j）在 Maven Central 上有公开副本，补一个回退地址
                 url = coordinateOnlyUrl(lib);
             } else {
-                Log.warn("Skip library without resolvable URL: {}", lib.name());
+                LogBack.warn("Skip library without resolvable URL: {}", lib.name());
                 skipped++;
                 continue;
             }
@@ -190,7 +190,7 @@ public class VersionInstaller {
             Path dest = path == null ? null : libsDir.resolve(path);
             if (url == null) {
                 if (dest == null || !Files.exists(dest)) {
-                    Log.warn("Library not installed by loader: {}", lib.name());
+                    LogBack.warn("Library not installed by loader: {}", lib.name());
                     skipped++;
                 }
                 continue;
@@ -201,17 +201,17 @@ public class VersionInstaller {
 
         long mirrorable = tasks.stream()
                 .filter(t -> Mirrors.mirrorable(t.url())).count();
-        Log.info("Installing {} libraries, {} natives, {} skip, {} mirror-fallback...",
+        LogBack.info("Installing {} libraries, {} natives, {} skip, {} mirror-fallback...",
                 tasks.size(), natives.size(), skipped, mirrorable);
         DownloadBatch.run(tasks, maxAttempts, "libraries");
 
-        Log.info("Extracting {} native jar...", natives.size());
+        LogBack.info("Extracting {} native jar...", natives.size());
         for (NativeEntryRecord ne : natives) {
             if (!Files.exists(ne.jar())) continue;
             try {
                 NativeExtractor.extract(ne.jar(), nativesDir, ne.extract());
             } catch (IOException e) {
-                Log.warn("Extract native '{}' failed: {}", ne.jar(), e.getMessage());
+                LogBack.warn("Extract native '{}' failed: {}", ne.jar(), e.getMessage());
             }
         }
     }
