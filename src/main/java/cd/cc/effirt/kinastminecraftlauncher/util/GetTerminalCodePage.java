@@ -1,6 +1,6 @@
 package cd.cc.effirt.kinastminecraftlauncher.util;
 
-import cd.cc.effirt.kinastminecraftlauncher.LogBack;
+import cd.cc.effirt.kinastminecraftlauncher.KmclLogHelper;
 
 import java.lang.foreign.*;
 import java.lang.invoke.MethodHandle;
@@ -17,7 +17,7 @@ public class GetTerminalCodePage {
             MethodHandle mh = linker.downcallHandle(kernel32.findOrThrow("GetConsoleOutputCP"), fd);
             return (int) mh.invoke();
         } catch (Throwable t) {
-            LogBack.warn("Failed to get code page", t);
+            KmclLogHelper.warn("Failed to get code page", t);
             return 0;
         }
     }

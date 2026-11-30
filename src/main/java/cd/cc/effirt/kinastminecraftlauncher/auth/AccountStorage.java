@@ -1,7 +1,7 @@
 package cd.cc.effirt.kinastminecraftlauncher.auth;
 
-import cd.cc.effirt.kinastminecraftlauncher.KMCLPath;
-import cd.cc.effirt.kinastminecraftlauncher.LogBack;
+import cd.cc.effirt.kinastminecraftlauncher.KmclPath;
+import cd.cc.effirt.kinastminecraftlauncher.KmclLogHelper;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonSyntaxException;
@@ -42,7 +42,7 @@ public class AccountStorage {
                 Account acc = read(p);
                 if (acc != null) result.add(acc);
             } catch (Exception e) {
-                LogBack.warn("Skip broken account file {}: {}", p, e.getMessage());
+                KmclLogHelper.warn("Skip broken account file {}: {}", p, e.getMessage());
             }
         }
         result.sort((a, b) -> a.name().compareToIgnoreCase(b.name()));
@@ -145,7 +145,7 @@ public class AccountStorage {
     }
 
     public static Account getAccount() throws IOException {
-        AccountStorage storage = new AccountStorage(KMCLPath.getKmclPath().resolve("accounts"));
+        AccountStorage storage = new AccountStorage(KmclPath.getKmclPath().resolve("accounts"));
 
         String targetName = storage.getCurrent()
                 .orElseThrow(() -> new IllegalArgumentException("No account specified"));

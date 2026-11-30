@@ -1,6 +1,6 @@
 package cd.cc.effirt.kinastminecraftlauncher.auth;
 
-import cd.cc.effirt.kinastminecraftlauncher.LogBack;
+import cd.cc.effirt.kinastminecraftlauncher.KmclLogHelper;
 import cd.cc.effirt.kinastminecraftlauncher.VersionProvider;
 import com.google.gson.JsonObject;
 import net.lenni0451.commons.httpclient.HttpClient;
@@ -25,7 +25,7 @@ public class MicrosoftAuthManager {
             JavaAuthManager authManager = JavaAuthManager.create(httpClient)
                     .login(
                             (client, config, consumer) -> new DeviceCodeMsaAuthService(client, config, consumer, 15 * 60_000),
-                            (Consumer<MsaDeviceCode>) deviceCode -> LogBack.info(deviceCode.getDirectVerificationUri())
+                            (Consumer<MsaDeviceCode>) deviceCode -> KmclLogHelper.info(deviceCode.getDirectVerificationUri())
                     );
 
             MinecraftProfile profile = authManager.getMinecraftProfile().getUpToDate();

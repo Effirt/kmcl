@@ -1,6 +1,6 @@
 package cd.cc.effirt.kinastminecraftlauncher.util;
 
-import cd.cc.effirt.kinastminecraftlauncher.LogBack;
+import cd.cc.effirt.kinastminecraftlauncher.KmclLogHelper;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -54,15 +54,19 @@ public class DownloadBatch {
                 }
             }
             if (i + 1 < candidates.size()) {
-                LogBack.warn("Source failed, trying mirror: {} -> {}", url, candidates.get(i + 1));
+                KmclLogHelper.warn("Source failed, trying mirror: {} to {}", url, candidates.get(i + 1));
             }
         }
         throw last != null ? last : new IOException("Download failed: " + t.url());
     }
 
     public static void run(List<Task> tasks, int maxAttempts, String label) throws IOException {
+        run(tasks, maxAttempts, label, MAX_CONCURRENCY);
+    }
+
+    public static void run(List<Task> tasks, int maxAttempts, String label, int thread) throws IOException {
         if (tasks.isEmpty()) {
-            LogBack.info("[{}] Is empty", label);
+            KmclLogHelper.info("[{}] Is empty", label);
             return;
         }
 
@@ -76,12 +80,12 @@ public class DownloadBatch {
             }
             toDo.add(t);
         }
-        LogBack.info("[{}] Downloading {} files, {} skip...", label, toDo.size(), skipped);
+        KmclLogHelper.info("[{}] Downloading {} files, {} skip, {} threads...", label, toDo.size(), skipped, thread);
 
         int total = toDo.size();
         var done = new AtomicInteger();
         var errors = new ConcurrentLinkedQueue<Throwable>();
-        var sem = new Semaphore(MAX_CONCURRENCY);
+        var sem = new Semaphore(thread);
 
         try (var pb = new ProgressBar()) {
             pb.setTodo(total);
@@ -107,7 +111,7 @@ public class DownloadBatch {
                             Thread.currentThread().interrupt();
                         } catch (Exception e) {
                             errors.add(e);
-                            LogBack.error("Failed: {}", t.url(), e);
+                            KmclLogHelper.error("Failed: {}", t.url(), e);
                         }
                     });
             }

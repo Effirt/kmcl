@@ -1,7 +1,7 @@
 package cd.cc.effirt.kinastminecraftlauncher.download.neoforge;
 
-import cd.cc.effirt.kinastminecraftlauncher.KMCLPath;
-import cd.cc.effirt.kinastminecraftlauncher.LogBack;
+import cd.cc.effirt.kinastminecraftlauncher.KmclPath;
+import cd.cc.effirt.kinastminecraftlauncher.KmclLogHelper;
 import cd.cc.effirt.kinastminecraftlauncher.download.InstallerRecords;
 import cd.cc.effirt.kinastminecraftlauncher.download.ProcessorRecords;
 import cd.cc.effirt.kinastminecraftlauncher.download.VersionDownloader;
@@ -58,7 +58,7 @@ public class NeoForgeInstaller {
             throw new IOException("No NeoForge versions found for Minecraft " + mcVersion
                     + " (checked prefix " + expectedPrefix(mcVersion) + ")");
         }
-        LogBack.info("NeoForge Loader version: {}", loader);
+        KmclLogHelper.info("NeoForge Loader version: {}", loader);
 
         // 先官方安装器，失败后 BMCLAPI 镜像；执行前把 json 内的仓库地址改写成镜像
         Path runnable = patchInstallerForMirror(downloadInstaller(loader));
@@ -71,9 +71,9 @@ public class NeoForgeInstaller {
             loaderJson = embedded;
         } else {
             if (processed) {
-                LogBack.warn("NeoForge installer produced no version.json; using install_profile");
+                KmclLogHelper.warn("NeoForge installer produced no version.json; using install_profile");
             } else {
-                LogBack.warn("NeoForge installer did not complete; installing statically from install_profile");
+                KmclLogHelper.warn("NeoForge installer did not complete; installing statically from install_profile");
             }
             loaderJson = staticVersionJson(installProfile, embedded, loader);
         }
@@ -81,7 +81,7 @@ public class NeoForgeInstaller {
         Path target = Loaders.writeInstanceJson(instanceName, mcVersion, loaderJson, Loaders.mojang());
         saveInstallProfile(instanceName, mcVersion, installProfile);
         Loaders.register(instanceName, mcVersion, "neoforge", loader);
-        LogBack.info("NeoForge {} mapped to instance '{}' (processors {})",
+        KmclLogHelper.info("NeoForge {} mapped to instance '{}' (processors {})",
                 loader, instanceName, processed ? "executed" : "skipped");
         return target;
     }
@@ -102,7 +102,7 @@ public class NeoForgeInstaller {
             if (!isPrerelease(matched.get(i))) return matched.get(i);
         }
         String beta = matched.getLast();
-        LogBack.warn("Only pre-release NeoForge builds found for {} (using {})", mcVersion, beta);
+        KmclLogHelper.warn("Only pre-release NeoForge builds found for {} (using {})", mcVersion, beta);
         return beta;
     }
 
@@ -174,7 +174,7 @@ public class NeoForgeInstaller {
     }
 
     private static List<String> fetchVersions() {
-        LogBack.info("Getting NeoForge loader list...");
+        KmclLogHelper.info("Getting NeoForge loader list...");
         // 先官方，再 BMCLAPI 镜像
         for (String url : new String[]{OFFICIAL_META, BMCLAPI_META}) {
             try (ProgressBar pb = new ProgressBar()) {
@@ -182,11 +182,11 @@ public class NeoForgeInstaller {
                 pb.start();
                 List<String> all = XmlUtil.readVersionTags(Http.get(url, pb));
                 if (!all.isEmpty()) {
-                    LogBack.info("Getting {} NeoForge versions...", all.size());
+                    KmclLogHelper.info("Getting {} NeoForge versions...", all.size());
                     return all;
                 }
             } catch (IOException e) {
-                LogBack.warn("{} unreachable: {}", url, e.getMessage());
+                KmclLogHelper.warn("{} unreachable: {}", url, e.getMessage());
             }
         }
         return List.of();
@@ -213,16 +213,16 @@ public class NeoForgeInstaller {
 
     private static Path downloadInstaller(String loader) throws IOException {
         String fileName = "neoforge-" + loader + "-installer.jar";
-        Path target = KMCLPath.getKmclPath().resolve("cache").resolve(fileName);
+        Path target = KmclPath.getKmclPath().resolve("cache").resolve(fileName);
         Files.createDirectories(target.getParent());
         if (Files.isRegularFile(target) && Files.size(target) > 64 * 1024) {
-            LogBack.info("Using cached NeoForge installer '{}'", fileName);
+            KmclLogHelper.info("Using cached NeoForge installer '{}'", fileName);
             return target;
         }
 
         String bmclUrl = BMCLAPI_MAVEN + "net/neoforged/neoforge/" + loader + "/" + fileName;
         String onUrl = OFFICIAL_MAVEN + "net/neoforged/neoforge/" + loader + "/" + fileName;
-        LogBack.info("Downloading NeoForge installer...");
+        KmclLogHelper.info("Downloading NeoForge installer...");
         IOException first = null;
         // 先官方，失败后 BMCLAPI 镜像
         for (String url : new String[]{onUrl, bmclUrl}) {
@@ -236,7 +236,7 @@ public class NeoForgeInstaller {
             } catch (IOException e) {
                 first = first == null ? e : first;
                 Files.deleteIfExists(target);
-                LogBack.warn("Failed: {} ({})", url, e.getMessage());
+                KmclLogHelper.warn("Failed: {} ({})", url, e.getMessage());
             }
         }
         throw new IOException("Failed to download NeoForge installer " + fileName, first);
@@ -286,18 +286,18 @@ public class NeoForgeInstaller {
             }
         }
         if (!patched) {
-            LogBack.warn("No URL patched in NeoForge installer jar - mirror may not take effect");
+            KmclLogHelper.warn("No URL patched in NeoForge installer jar - mirror may not take effect");
         }
         return out;
     }
 
     private static boolean runInstaller(Path installer) throws IOException {
-        Path root = KMCLPath.getKmclPath();
+        Path root = KmclPath.getKmclPath();
         Files.createDirectories(root);
 
         Path profiles = root.resolve("launcher_profiles.json");
         if (!Files.exists(profiles)) {
-            LogBack.info("Creating launcher_profiles.json...");
+            KmclLogHelper.info("Creating launcher_profiles.json...");
             Files.writeString(profiles, """
                     {
                       "profiles": {},
@@ -308,7 +308,7 @@ public class NeoForgeInstaller {
         }
 
         Path java = JavaFinder.findAny();
-        LogBack.info("Running NeoForge installer with '{}'...", java);
+        KmclLogHelper.info("Running NeoForge installer with '{}'...", java);
         try (ProgressBar prb = new ProgressBar()) {
             prb.setProgressBar(false);
             prb.setSpinner(true);
@@ -339,7 +339,7 @@ public class NeoForgeInstaller {
             try {
                 int code = proc.waitFor();
                 if (code != 0) {
-                    LogBack.warn("NeoForge installer exited with code {}", code);
+                    KmclLogHelper.warn("NeoForge installer exited with code {}", code);
                     return false;
                 }
                 return true;
@@ -370,7 +370,7 @@ public class NeoForgeInstaller {
         }
         ProcessorRecords.InstallProfile profile = ProcessorRecords.profile(installProfile);
         if (profile.minecraft() != null && profile.version() != null) {
-            LogBack.debug("NeoForge install profile: {} for {}", profile.version(), profile.minecraft());
+            KmclLogHelper.debug("NeoForge install profile: {} for {}", profile.version(), profile.minecraft());
         }
         return out;
     }
@@ -379,12 +379,12 @@ public class NeoForgeInstaller {
                                            JsonObject installProfile) {
         if (installProfile == null) return;
         try {
-            Path dir = KMCLPath.getKmclPath().resolve("versions").resolve(instanceName);
+            Path dir = KmclPath.getKmclPath().resolve("versions").resolve(instanceName);
             Files.createDirectories(dir);
             Files.writeString(dir.resolve(mcVersion + ".install.json"),
                     installProfile.toString(), StandardCharsets.UTF_8);
         } catch (IOException e) {
-            LogBack.warn("Failed to save install profile: {}", e.getMessage());
+            KmclLogHelper.warn("Failed to save install profile: {}", e.getMessage());
         }
     }
 }

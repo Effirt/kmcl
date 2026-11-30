@@ -1,7 +1,7 @@
 package cd.cc.effirt.kinastminecraftlauncher.download;
 
-import cd.cc.effirt.kinastminecraftlauncher.KMCLPath;
-import cd.cc.effirt.kinastminecraftlauncher.LogBack;
+import cd.cc.effirt.kinastminecraftlauncher.KmclPath;
+import cd.cc.effirt.kinastminecraftlauncher.KmclLogHelper;
 import cd.cc.effirt.kinastminecraftlauncher.util.DownloadBatch;
 import cd.cc.effirt.kinastminecraftlauncher.util.Http;
 import cd.cc.effirt.kinastminecraftlauncher.util.ProgressBar;
@@ -18,10 +18,10 @@ public class AssetInstaller {
 
     private static final String OBJECT_URL = "https://resources.download.minecraft.net/";
 
-    public static void install(VersionJSONParser.VersionInfo info, int maxAttempts)
+    public static void install(VersionJSONParser.VersionInfo info, int maxAttempts, int thread)
             throws IOException {
         installLogging(info, maxAttempts);
-        installObjects(info, maxAttempts);
+        installObjects(info, maxAttempts, thread);
     }
 
     // ============ logging ============
@@ -33,7 +33,7 @@ public class AssetInstaller {
             return;   // 旧版本可能没有 logging
         }
         var file = logging.file();
-        var dest = KMCLPath.getKmclPath().resolve("assets").resolve("log_configs").resolve(file.id());
+        var dest = KmclPath.getKmclPath().resolve("assets").resolve("log_configs").resolve(file.id());
         Files.createDirectories(dest.getParent());
 
         if (Files.exists(dest) && (file.size() <= 0 || Files.size(dest) == file.size())) {
@@ -41,7 +41,7 @@ public class AssetInstaller {
         }
         Files.deleteIfExists(dest);
 
-        LogBack.info("Downloading log config '{}'...", file.id());
+        KmclLogHelper.info("Downloading log config '{}'...", file.id());
         IOException last = null;
         for (int attempt = 1; attempt <= maxAttempts; attempt++) {
             try (var pb = new ProgressBar()) {
@@ -51,7 +51,7 @@ public class AssetInstaller {
             } catch (IOException e) {
                 last = e;
                 Files.deleteIfExists(dest);
-                LogBack.warn("Attempt {}/{}: {}", attempt, maxAttempts, e.getMessage());
+                KmclLogHelper.warn("Attempt {}/{}: {}", attempt, maxAttempts, e.getMessage());
                 continue;
             }
             if (file.size() <= 0 || Files.size(dest) == file.size()) return;
@@ -60,33 +60,33 @@ public class AssetInstaller {
             Files.deleteIfExists(dest);
             last = new IOException("log config size mismatch (want " + file.size()
                     + ", got " + actual + ")");
-            LogBack.warn("Attempt {}/{}: {}", attempt, maxAttempts, last.getMessage());
+            KmclLogHelper.warn("Attempt {}/{}: {}", attempt, maxAttempts, last.getMessage());
         }
         throw last != null ? last : new IOException("Download failed: " + file.url());
     }
 
     // ============ index + objects ============
 
-    private static void installObjects(VersionJSONParser.VersionInfo info, int maxAttempts)
+    private static void installObjects(VersionJSONParser.VersionInfo info, int maxAttempts, int thread)
             throws IOException {
         var ai = info.assetIndex();
         if (ai == null || ai.url() == null) {
-            LogBack.warn("No assetIndex");
+            KmclLogHelper.warn("No assetIndex");
             return;
         }
 
-        var indexFile = KMCLPath.getKmclPath().resolve("assets").resolve("indexes").resolve(ai.id() + ".json");
+        var indexFile = KmclPath.getKmclPath().resolve("assets").resolve("indexes").resolve(ai.id() + ".json");
         Files.createDirectories(indexFile.getParent());
         ensureIndex(ai, indexFile, maxAttempts);
 
-        var objectsDir = KMCLPath.getKmclPath().resolve("assets").resolve("objects");
+        var objectsDir = KmclPath.getKmclPath().resolve("assets").resolve("objects");
         Files.createDirectories(objectsDir);
 
         var tasks = new LinkedHashMap<String, DownloadBatch.Task>();
         try (var r = Files.newBufferedReader(indexFile, StandardCharsets.UTF_8)) {
             var objects = JsonParser.parseReader(r).getAsJsonObject().getAsJsonObject("objects");
             if (objects == null) {
-                LogBack.warn("No 'objects' in asset index {}", ai.id());
+                KmclLogHelper.warn("No 'objects' in asset index {}", ai.id());
                 return;
             }
             for (var e : objects.entrySet()) {
@@ -101,15 +101,15 @@ public class AssetInstaller {
             }
         }
 
-        LogBack.info("Installing {} asset objects from index '{}'...", tasks.size(), ai.id());
-        DownloadBatch.run(new ArrayList<>(tasks.values()), maxAttempts, "assets");
+        KmclLogHelper.info("Installing {} asset objects from index '{}'...", tasks.size(), ai.id());
+        DownloadBatch.run(new ArrayList<>(tasks.values()), maxAttempts, "assets", thread);
     }
 
     private static void ensureIndex(VersionJSONParser.AssetIndex ai, Path target, int maxAttempts)
             throws IOException {
         if (Files.exists(target) && (ai.size() <= 0 || Files.size(target) == ai.size())) return;
 
-        LogBack.info("Downloading asset index '{}'...", ai.id());
+        KmclLogHelper.info("Downloading asset index '{}'...", ai.id());
         IOException last = null;
         for (int attempt = 1; attempt <= maxAttempts; attempt++) {
             try (var pb = new ProgressBar()) {
@@ -119,7 +119,7 @@ public class AssetInstaller {
             } catch (IOException e) {
                 last = e;
                 Files.deleteIfExists(target);
-                LogBack.warn("Attempt {}/{}: {}", attempt, maxAttempts, e.getMessage());
+                KmclLogHelper.warn("Attempt {}/{}: {}", attempt, maxAttempts, e.getMessage());
                 continue;
             }
 
@@ -129,7 +129,7 @@ public class AssetInstaller {
             Files.deleteIfExists(target);
             last = new IOException("index size mismatch (want " + ai.size()
                     + ", got " + actual + ")");
-            LogBack.warn("Attempt {}/{}: {}", attempt, maxAttempts, last.getMessage());
+            KmclLogHelper.warn("Attempt {}/{}: {}", attempt, maxAttempts, last.getMessage());
         }
         throw last != null ? last : new IOException("Download failed: " + ai.url());
     }

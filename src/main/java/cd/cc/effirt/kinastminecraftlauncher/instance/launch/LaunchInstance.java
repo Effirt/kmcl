@@ -1,7 +1,7 @@
 package cd.cc.effirt.kinastminecraftlauncher.instance.launch;
 
-import cd.cc.effirt.kinastminecraftlauncher.KMCLPath;
-import cd.cc.effirt.kinastminecraftlauncher.LogBack;
+import cd.cc.effirt.kinastminecraftlauncher.KmclPath;
+import cd.cc.effirt.kinastminecraftlauncher.KmclLogHelper;
 import cd.cc.effirt.kinastminecraftlauncher.VersionProvider;
 import cd.cc.effirt.kinastminecraftlauncher.auth.Account;
 import cd.cc.effirt.kinastminecraftlauncher.auth.AccountStorage;
@@ -47,7 +47,7 @@ public class LaunchInstance {
             throw new IOException("Instance '" + instanceName + "' has no minecraftVersion in registry");
         }
 
-        Path jsonFile = KMCLPath.getKmclPath().resolve("versions").resolve(instanceName).resolve(mcVersion + ".json");
+        Path jsonFile = KmclPath.getKmclPath().resolve("versions").resolve(instanceName).resolve(mcVersion + ".json");
         if (!Files.isRegularFile(jsonFile)) {
             throw new IOException("Instance JSON not found: " + jsonFile);
         }
@@ -57,7 +57,7 @@ public class LaunchInstance {
         }
 
         // 2. 实例目录 & 配置
-        Path gameDir = KMCLPath.getKmclPath().resolve("instances").resolve(instanceName);
+        Path gameDir = KmclPath.getKmclPath().resolve("instances").resolve(instanceName);
         Files.createDirectories(gameDir);
         InstanceConfig.load(instanceName);
         String java = InstanceConfig.getJava();
@@ -79,6 +79,10 @@ public class LaunchInstance {
         Path javaExe;
         if (java != null && !java.isEmpty()) {
             javaExe = Path.of(java);
+            if (java.endsWith("javaw")) {
+                KmclLogHelper.warn("Now using 'javaw' for path '{}', need use 'java'", java);
+            }
+            KmclLogHelper.info("Using Java from '{}'", java);
         } else {
             javaExe = resolveJava(info);
         }
@@ -151,7 +155,7 @@ public class LaunchInstance {
         } else if (info.loggingClient() != null
                 && info.loggingClient().file() != null
                 && info.loggingClient().argument() != null) {
-            Path logFile = KMCLPath.getKmclPath().resolve("assets").resolve("log_configs")
+            Path logFile = KmclPath.getKmclPath().resolve("assets").resolve("log_configs")
                     .resolve(info.loggingClient().file().id());
             if (Files.exists(logFile)) {
                 cmd.add(info.loggingClient().argument()
@@ -182,14 +186,19 @@ public class LaunchInstance {
         }
 
         // 5. 启动
-        LogBack.info("Launching instance '{}' (Minecraft {}, {})...",
+        KmclLogHelper.info("Launching instance '{}' (Minecraft {}, {})...",
                 instanceName, mcVersion, loaderLabel(instInfo));
 
         ProcessBuilder pb = new ProcessBuilder(cmd);
         pb.directory(gameDir.toFile());
-        if (inheritIO) pb.inheritIO();
+        if (inheritIO) {
+            if (java != null && java.endsWith("javaw")) {
+                KmclLogHelper.warn("Now using 'javaw', can not inherit IO");
+            }
+            pb.inheritIO();
+        }
 
-        LogBack.debug("Launch argument: {}", cmd.stream()
+        KmclLogHelper.debug("Launch argument: {}", cmd.stream()
                 .map(s -> JWT_RA_PATTERN.matcher(s)
                         .replaceAll(m -> "*".repeat(m.group().length())))
                 .toList());
@@ -261,7 +270,7 @@ public class LaunchInstance {
         if (parent == null || parent.isBlank()) {
             throw new IOException("version JSON declares inheritsFrom but has no target: " + jsonFile);
         }
-        LogBack.info("Resolving inheritsFrom '{}' for {}...", parent,
+        KmclLogHelper.info("Resolving inheritsFrom '{}' for {}...", parent,
                 instInfo == null ? jsonFile.getFileName() : instInfo.loader());
         JsonObject merged;
         try {
@@ -299,9 +308,9 @@ public class LaunchInstance {
                             profile.getName(),
                             profile.getId(),
                             JavaAuthManager.toJson(mgr));
-                    new AccountStorage(KMCLPath.getKmclPath().resolve("accounts")).save(updated);
+                    new AccountStorage(KmclPath.getKmclPath().resolve("accounts")).save(updated);
                 } catch (Exception e) {
-                    LogBack.error("Failed to persist refreshed token", e);
+                    KmclLogHelper.error("Failed to persist refreshed token", e);
                 }
             });
 
@@ -316,7 +325,7 @@ public class LaunchInstance {
                 String x = mgr.getXboxUserProfile().getUpToDate().getId();
                 if (x != null && !x.isBlank()) xuidVal = x;
             } catch (Exception e) {
-                LogBack.warn("Failed to obtain XUID: {}", e.getMessage());
+                KmclLogHelper.warn("Failed to obtain XUID: {}", e.getMessage());
             }
             v.put("auth_xuid", xuidVal);
             v.put("user_type", "msa");
@@ -339,23 +348,23 @@ public class LaunchInstance {
         v.put("version", instanceName);
         v.put("assets_index_name", info.assets() == null ? "legacy" : info.assets());
         v.put("assets_index", v.get("assets_index_name"));
-        v.put("assets_root", KMCLPath.getKmclPath().resolve("assets").toString());
-        v.put("game_assets", KMCLPath.getKmclPath().resolve("assets").resolve("virtual/legacy").toString());
+        v.put("assets_root", KmclPath.getKmclPath().resolve("assets").toString());
+        v.put("game_assets", KmclPath.getKmclPath().resolve("assets").resolve("virtual/legacy").toString());
         // 旧版启动器用的额外别名（老 Forge / 1.7 之前的 json 里有引用）
         v.put("user_type", v.getOrDefault("user_type", "legacy"));
         v.put("user_type_alt", v.get("user_type"));
         v.put("user_properties", v.getOrDefault("user_properties", "{}"));
         v.put("user_properties_map", v.get("user_properties"));
         // 新格式的 Forge / NeoForge 依赖库里的 natives（natives-*.jar），实例目录不一定有 natives/
-        Path natives = KMCLPath.getKmclPath().resolve("versions").resolve(instanceName).resolve("natives");
+        Path natives = KmclPath.getKmclPath().resolve("versions").resolve(instanceName).resolve("natives");
         if (!Files.isDirectory(natives)) {
-            natives = KMCLPath.getKmclPath().resolve("libraries").resolve("natives");
+            natives = KmclPath.getKmclPath().resolve("libraries").resolve("natives");
         }
         Files.createDirectories(natives);
         v.put("natives_directory", natives.toString());
         v.put("launcher_name", "kmcl");
         v.put("launcher_version", VersionProvider.getVer());
-        v.put("library_directory", KMCLPath.getKmclPath().resolve("libraries").toString());
+        v.put("library_directory", KmclPath.getKmclPath().resolve("libraries").toString());
         v.put("classpath_separator", File.pathSeparator);
         v.put("clientid", "kmcl");
         return v;
@@ -364,7 +373,7 @@ public class LaunchInstance {
     private static List<String> buildClasspath(String instanceName, String mcVersion,
                                                VersionInfo info, InstanceInfoRecord instInfo) {
         Set<String> cp = new LinkedHashSet<>();
-        Path libsDir = KMCLPath.getKmclPath().resolve("libraries");
+        Path libsDir = KmclPath.getKmclPath().resolve("libraries");
         boolean modern = info.arguments() != null;
 
         // 同一 group:artifact[:classifier] 在 classpath 上只能有一个版本。
@@ -411,11 +420,11 @@ public class LaunchInstance {
         // 新版 Forge / NeoForge 的 client 类来自 libraries（net.minecraft:client:*:srg），
         // 实例目录里本来就没有 <mcVersion>.jar，不要把它算成缺失。
         boolean loaderProvidesClient = "neoforge".equals(instInfo.loader()) || info.inherited();
-        Path clientJar = KMCLPath.getKmclPath().resolve("versions").resolve(instanceName).resolve(mcVersion + ".jar");
+        Path clientJar = KmclPath.getKmclPath().resolve("versions").resolve(instanceName).resolve(mcVersion + ".jar");
         if (Files.isRegularFile(clientJar)) {
             cp.add(clientJar.toString());
         } else if (!loaderProvidesClient) {
-            LogBack.warn("Client jar not found: {}", clientJar);
+            KmclLogHelper.warn("Client jar not found: {}", clientJar);
         }
         return new ArrayList<>(cp);
     }
@@ -486,7 +495,7 @@ public class LaunchInstance {
         List<JavaCandidateRecord> found = scanJavaCandidates();
         Path exact = pick(found, required);
         if (exact != null) {
-            LogBack.info("Using Java {} from '{}'", required, exact);
+            KmclLogHelper.info("Using Java {} from '{}'", required, exact);
             return exact;
         }
 
@@ -562,16 +571,16 @@ public class LaunchInstance {
     private static Path prepareLog4jConfig() {
         try (InputStream in = LaunchInstance.class.getResourceAsStream(LOG4J_RESOURCE)) {
             if (in == null) {
-                LogBack.debug("Log4j config resource not found: {}", LOG4J_RESOURCE);
+                KmclLogHelper.debug("Log4j config resource not found: {}", LOG4J_RESOURCE);
                 return null;
             }
-            Path dir = KMCLPath.getKmclPath().resolve("assets").resolve("log_configs");
+            Path dir = KmclPath.getKmclPath().resolve("assets").resolve("log_configs");
             Files.createDirectories(dir);
             Path target = dir.resolve(LOG4J_FILENAME);
             Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
             return target;
         } catch (IOException e) {
-            LogBack.warn("Failed to extract log4j config: {}", e.getMessage());
+            KmclLogHelper.warn("Failed to extract log4j config: {}", e.getMessage());
             return null;
         }
     }

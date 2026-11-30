@@ -1,7 +1,7 @@
 package cd.cc.effirt.kinastminecraftlauncher.download.loader;
 
-import cd.cc.effirt.kinastminecraftlauncher.KMCLPath;
-import cd.cc.effirt.kinastminecraftlauncher.LogBack;
+import cd.cc.effirt.kinastminecraftlauncher.KmclPath;
+import cd.cc.effirt.kinastminecraftlauncher.KmclLogHelper;
 import cd.cc.effirt.kinastminecraftlauncher.download.VersionDownloader;
 import cd.cc.effirt.kinastminecraftlauncher.download.VersionJSONParser;
 import cd.cc.effirt.kinastminecraftlauncher.instance.InstanceInfoRecord;
@@ -32,7 +32,7 @@ public class Loaders {
     public static Path writeInstanceJson(String instanceName, String mcVersion,
                                          JsonObject loaderJson, MinecraftVersionSource source)
             throws IOException {
-        Path target = KMCLPath.getKmclPath().resolve("versions").resolve(instanceName)
+        Path target = KmclPath.getKmclPath().resolve("versions").resolve(instanceName)
                 .resolve(mcVersion + ".json");
         Files.createDirectories(target.getParent());
 
@@ -42,14 +42,14 @@ public class Loaders {
                 toWrite = VersionJSONParser.resolve(loaderJson, source);
             }
         } catch (IOException e) {
-            LogBack.warn("Could not flatten inheritsFrom for '{}' ({}); writing as-is",
+            KmclLogHelper.warn("Could not flatten inheritsFrom for '{}' ({}); writing as-is",
                     instanceName, e.getMessage());
             toWrite = loaderJson.deepCopy();
         }
         if (!toWrite.has("id")) toWrite.addProperty("id", instanceName);
         Files.writeString(target, toWrite.toString(), StandardCharsets.UTF_8);
 
-        LogBack.info("Wrote instance version json: {}", target);
+        KmclLogHelper.info("Wrote instance version json: {}", target);
         return target;
     }
 

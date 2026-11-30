@@ -1,6 +1,6 @@
 package cd.cc.effirt.kinastminecraftlauncher.util;
 
-import cd.cc.effirt.kinastminecraftlauncher.LogBack;
+import cd.cc.effirt.kinastminecraftlauncher.KmclLogHelper;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -17,7 +17,7 @@ public class FilesUtil {
                 try {
                     Files.deleteIfExists(p);
                 } catch (IOException e) {
-                    LogBack.error("Failed to delete file", e);
+                    KmclLogHelper.error("Failed to delete file", e);
                 }
             });
         }

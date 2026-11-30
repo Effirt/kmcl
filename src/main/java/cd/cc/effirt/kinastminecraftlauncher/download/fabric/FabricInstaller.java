@@ -1,7 +1,7 @@
 package cd.cc.effirt.kinastminecraftlauncher.download.fabric;
 
-import cd.cc.effirt.kinastminecraftlauncher.KMCLPath;
-import cd.cc.effirt.kinastminecraftlauncher.LogBack;
+import cd.cc.effirt.kinastminecraftlauncher.KmclPath;
+import cd.cc.effirt.kinastminecraftlauncher.KmclLogHelper;
 import cd.cc.effirt.kinastminecraftlauncher.download.VersionDownloader;
 import cd.cc.effirt.kinastminecraftlauncher.download.loader.Loaders;
 import cd.cc.effirt.kinastminecraftlauncher.exception.VersionNotFoundException;
@@ -27,13 +27,13 @@ public class FabricInstaller {
                 ? resolveLatestStableLoader(mcVersion)
                 : requestedLoader.trim();
 
-        LogBack.info("Fabric Loader version: {}", loader);
+        KmclLogHelper.info("Fabric Loader version: {}", loader);
 
         JsonObject profile = fetchProfile(mcVersion, loader);
         JsonObject vanilla = VersionDownloader.fetchVanillaJson(mcVersion);
         JsonObject merged = merge(vanilla, profile, instanceName);
 
-        Path target = KMCLPath.getKmclPath().resolve("versions").resolve(instanceName)
+        Path target = KmclPath.getKmclPath().resolve("versions").resolve(instanceName)
                 .resolve(mcVersion + ".json");
         Files.createDirectories(target.getParent());
         Files.writeString(target, merged.toString(), StandardCharsets.UTF_8);
@@ -61,7 +61,7 @@ public class FabricInstaller {
     // ---------- Loader 解析 ----------
 
     private static String resolveLatestStableLoader(String mcVersion) throws IOException {
-        LogBack.info("Getting Fabric loader list...");
+        KmclLogHelper.info("Getting Fabric loader list...");
         JsonArray loaders = parseArray(Http.get(META + mcVersion), "fabric loader list " + mcVersion);
 
         for (JsonElement el : loaders) {

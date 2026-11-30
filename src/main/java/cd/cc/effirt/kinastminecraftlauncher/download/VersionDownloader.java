@@ -1,7 +1,7 @@
 package cd.cc.effirt.kinastminecraftlauncher.download;
 
-import cd.cc.effirt.kinastminecraftlauncher.KMCLPath;
-import cd.cc.effirt.kinastminecraftlauncher.LogBack;
+import cd.cc.effirt.kinastminecraftlauncher.KmclPath;
+import cd.cc.effirt.kinastminecraftlauncher.KmclLogHelper;
 import cd.cc.effirt.kinastminecraftlauncher.exception.VersionNotFoundException;
 import cd.cc.effirt.kinastminecraftlauncher.util.Http;
 import cd.cc.effirt.kinastminecraftlauncher.util.ProgressBar;
@@ -21,10 +21,10 @@ public class VersionDownloader {
         String url = resolveUrl(mcVersion);
         if (url == null) throw new VersionNotFoundException(mcVersion);
 
-        Path target = KMCLPath.getKmclPath().resolve("versions").resolve(instanceName).resolve(mcVersion + ".json");
+        Path target = KmclPath.getKmclPath().resolve("versions").resolve(instanceName).resolve(mcVersion + ".json");
         Files.createDirectories(target.getParent());
 
-        LogBack.info("Downloading {} version JSON...", mcVersion);
+        KmclLogHelper.info("Downloading {} version JSON...", mcVersion);
         try (var pb = new ProgressBar()) {
             pb.setCustomText(mcVersion + ".json");
             pb.start();

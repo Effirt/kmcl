@@ -1,10 +1,10 @@
 package cd.cc.effirt.kinastminecraftlauncher.command;
 
-import cd.cc.effirt.kinastminecraftlauncher.LogBack;
+import cd.cc.effirt.kinastminecraftlauncher.KmclLogHelper;
 import cd.cc.effirt.kinastminecraftlauncher.auth.Account;
 import cd.cc.effirt.kinastminecraftlauncher.auth.AccountStorage;
 import cd.cc.effirt.kinastminecraftlauncher.auth.MicrosoftAuthManager;
-import cd.cc.effirt.kinastminecraftlauncher.KMCLPath;
+import cd.cc.effirt.kinastminecraftlauncher.KmclPath;
 import cd.cc.effirt.auroralib.Table;
 import picocli.CommandLine.ArgGroup;
 import picocli.CommandLine.Command;
@@ -50,16 +50,16 @@ public class AuthCommand implements Callable<Integer> {
         @Override
         public Integer call() {
             try {
-                AccountStorage storage = new AccountStorage(KMCLPath.getKmclPath().resolve("accounts"));
+                AccountStorage storage = new AccountStorage(KmclPath.getKmclPath().resolve("accounts"));
 
                 Account acc = target.microsoft
                         ? MicrosoftAuthManager.login()
                         : Account.offline(target.player);
-                LogBack.info("Adding {} account: {} ({})", acc.type(), acc.name(), acc.uuid());
+                KmclLogHelper.info("Adding {} account: {} ({})", acc.type(), acc.name(), acc.uuid());
                 storage.save(acc);
                 return SUCCESSFUL;
             } catch (Exception e) {
-                LogBack.error("Failed to add account", e);
+                KmclLogHelper.error("Failed to add account", e);
                 return FAILED;
             }
         }
@@ -73,23 +73,23 @@ public class AuthCommand implements Callable<Integer> {
         @Override
         public Integer call() {
             try {
-                AccountStorage storage = new AccountStorage(KMCLPath.getKmclPath().resolve("accounts"));
+                AccountStorage storage = new AccountStorage(KmclPath.getKmclPath().resolve("accounts"));
                 boolean wasCurrent = storage.getCurrent()
                         .map(n -> n.equals(player)).orElse(false);
 
                 if (!storage.delete(player)) {
-                    LogBack.error("No such account: {}", player);
+                    KmclLogHelper.error("No such account: {}", player);
                     return FAILED;
                 }
                 if (wasCurrent) {
                     storage.clearCurrent();
-                    LogBack.info("Deleted account and cleared default: {}", player);
+                    KmclLogHelper.info("Deleted account and cleared default: {}", player);
                 } else {
-                    LogBack.info("Deleted account: {}", player);
+                    KmclLogHelper.info("Deleted account: {}", player);
                 }
                 return SUCCESSFUL;
             } catch (Exception e) {
-                LogBack.error("Failed to delete account", e);
+                KmclLogHelper.error("Failed to delete account", e);
                 return FAILED;
             }
         }
@@ -100,10 +100,10 @@ public class AuthCommand implements Callable<Integer> {
         @Override
         public Integer call() {
             try {
-                AccountStorage storage = new AccountStorage(KMCLPath.getKmclPath().resolve("accounts"));
+                AccountStorage storage = new AccountStorage(KmclPath.getKmclPath().resolve("accounts"));
                 var accounts = storage.list();
                 if (accounts.isEmpty()) {
-                    LogBack.info("No account");
+                    KmclLogHelper.info("No account");
                     return SUCCESSFUL;
                 }
                 var current = storage.getCurrent();
@@ -115,7 +115,7 @@ public class AuthCommand implements Callable<Integer> {
                 IO.println(table.render());
                 return SUCCESSFUL;
             } catch (Exception e) {
-                LogBack.error("Failed to list accounts", e);
+                KmclLogHelper.error("Failed to list accounts", e);
                 return FAILED;
             }
         }
@@ -129,19 +129,19 @@ public class AuthCommand implements Callable<Integer> {
         @Override
         public Integer call() {
             try {
-                AccountStorage storage = new AccountStorage(KMCLPath.getKmclPath().resolve("accounts"));
+                AccountStorage storage = new AccountStorage(KmclPath.getKmclPath().resolve("accounts"));
                 if (player == null) {
                     storage.getCurrent().ifPresentOrElse(
-                            name -> LogBack.info("Current account: {}", name),
-                            () -> LogBack.info("No account in use")
+                            name -> KmclLogHelper.info("Current account: {}", name),
+                            () -> KmclLogHelper.info("No account in use")
                     );
                     return SUCCESSFUL;
                 }
                 storage.setCurrent(player);
-                LogBack.info("Now using account: {}", player);
+                KmclLogHelper.info("Now using account: {}", player);
                 return SUCCESSFUL;
             } catch (Exception e) {
-                LogBack.error("Failed to set current account", e);
+                KmclLogHelper.error("Failed to set current account", e);
                 return FAILED;
             }
         }

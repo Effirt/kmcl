@@ -1,7 +1,7 @@
 package cd.cc.effirt.kinastminecraftlauncher.instance.launch;
 
-import cd.cc.effirt.kinastminecraftlauncher.KMCLPath;
-import cd.cc.effirt.kinastminecraftlauncher.LogBack;
+import cd.cc.effirt.kinastminecraftlauncher.KmclPath;
+import cd.cc.effirt.kinastminecraftlauncher.KmclLogHelper;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -15,7 +15,7 @@ public class InstanceConfig {
     private static final Properties p = new Properties();
 
     public static void load(String instanceName) {
-        load(KMCLPath.getKmclPath().resolve("instances").resolve(instanceName));
+        load(KmclPath.getKmclPath().resolve("instances").resolve(instanceName));
     }
 
     public static void load(Path gameDir) {
@@ -24,7 +24,7 @@ public class InstanceConfig {
             try (BufferedReader br = Files.newBufferedReader(config, StandardCharsets.UTF_8)) {
                 p.load(br);
             } catch (IOException e) {
-                LogBack.error("Failed to read instance config", e);
+                KmclLogHelper.error("Failed to read instance config", e);
             }
         } else {
             p.setProperty("java", "");
@@ -41,7 +41,7 @@ public class InstanceConfig {
                     p.store(w, null);
                 }
             } catch (IOException e) {
-                LogBack.error("Failed to write instance config", e);
+                KmclLogHelper.error("Failed to write instance config", e);
             }
         }
     }
@@ -72,7 +72,7 @@ public class InstanceConfig {
             case "true" -> true;
             case "false" -> false;
             default -> {
-                LogBack.warn("Invalid value '{}'", s);
+                KmclLogHelper.warn("Invalid value '{}'", s);
                 yield true;
             }
         };
@@ -84,7 +84,7 @@ public class InstanceConfig {
             case "true" -> true;
             case "false" -> false;
             default -> {
-                LogBack.warn("Invalid value '{}'", s);
+                KmclLogHelper.warn("Invalid value '{}'", s);
                 yield true;
             }
         };
@@ -96,7 +96,7 @@ public class InstanceConfig {
             case "true" -> true;
             case "false" -> false;
             default -> {
-                LogBack.warn("Invalid value '{}'", s);
+                KmclLogHelper.warn("Invalid value '{}'", s);
                 yield true;
             }
         };

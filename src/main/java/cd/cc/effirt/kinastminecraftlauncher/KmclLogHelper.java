@@ -3,7 +3,7 @@ package cd.cc.effirt.kinastminecraftlauncher;
 import cd.cc.effirt.auroralib.log.Log;
 import cd.cc.effirt.auroralib.log.Logger;
 
-public class LogBack {
+public class KmclLogHelper {
     private static final Logger LOGGER = Log.getLogger("kmcl");
     
     public static void info(String message) {
@@ -15,7 +15,7 @@ public class LogBack {
     }
     
     public static void warn(String message) {
-        LOGGER.info(message);
+        LOGGER.warn(message);
     }
     
     public static void warn(String format, Object... args) {

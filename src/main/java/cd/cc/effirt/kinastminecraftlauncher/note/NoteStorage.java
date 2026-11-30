@@ -1,8 +1,8 @@
 package cd.cc.effirt.kinastminecraftlauncher.note;
 
 import cd.cc.effirt.auroralib.Table;
-import cd.cc.effirt.kinastminecraftlauncher.KMCLPath;
-import cd.cc.effirt.kinastminecraftlauncher.LogBack;
+import cd.cc.effirt.kinastminecraftlauncher.KmclPath;
+import cd.cc.effirt.kinastminecraftlauncher.KmclLogHelper;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -16,27 +16,27 @@ public class NoteStorage {
     private static final String EXTENSION = ".txt";
 
     public static boolean exists(String title) {
-        return Files.isRegularFile(KMCLPath.getKmclPath().resolve("notes").resolve(title + EXTENSION));
+        return Files.isRegularFile(KmclPath.getKmclPath().resolve("notes").resolve(title + EXTENSION));
     }
 
     public static String read(String title) throws IOException {
-        return Files.readString(KMCLPath.getKmclPath().resolve("notes").resolve(title + EXTENSION), StandardCharsets.UTF_8);
+        return Files.readString(KmclPath.getKmclPath().resolve("notes").resolve(title + EXTENSION), StandardCharsets.UTF_8);
     }
 
     public static void write(String title, String content) throws IOException {
-        Path file = KMCLPath.getKmclPath().resolve("notes").resolve(title + EXTENSION);
+        Path file = KmclPath.getKmclPath().resolve("notes").resolve(title + EXTENSION);
         Files.createDirectories(file.getParent());
         Files.writeString(file, content, StandardCharsets.UTF_8);
     }
 
     /** @return 是否真的删除了文件 */
     public static boolean delete(String title) throws IOException {
-        return Files.deleteIfExists(KMCLPath.getKmclPath().resolve("notes").resolve(title + EXTENSION));
+        return Files.deleteIfExists(KmclPath.getKmclPath().resolve("notes").resolve(title + EXTENSION));
     }
 
     /** 所有笔记标题（按名称排序，不含扩展名）。 */
     public static List<String> titles() throws IOException {
-        Path dir = KMCLPath.getKmclPath().resolve("notes");
+        Path dir = KmclPath.getKmclPath().resolve("notes");
         if (!Files.isDirectory(dir)) return List.of();
 
         List<String> out = new ArrayList<>();
@@ -71,11 +71,11 @@ public class NoteStorage {
         try {
             notes = loadAll();
         } catch (IOException e) {
-            LogBack.error("Failed to read notes from '{}'", KMCLPath.getKmclPath().resolve("notes"), e);
+            KmclLogHelper.error("Failed to read notes from '{}'", KmclPath.getKmclPath().resolve("notes"), e);
             return;
         }
         if (notes.isEmpty()) {
-            LogBack.info("No note found");
+            KmclLogHelper.info("No note found");
             return;
         }
 

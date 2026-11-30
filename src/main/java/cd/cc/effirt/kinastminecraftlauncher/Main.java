@@ -35,7 +35,7 @@ public class Main implements Callable<Integer> {
     static void main(String[] args) {
         CommandLine cl = new CommandLine(new Main());
         cl.setParameterExceptionHandler((e, _) -> {
-            LogBack.error(e.getMessage());
+            KmclLogHelper.error(e.getMessage());
             e.getCommandLine().usage(System.err);
             return USAGE;
         });
@@ -50,15 +50,15 @@ public class Main implements Callable<Integer> {
         }
         try {
             Account acc = AccountStorage.getAccount();
-            LogBack.info("Using account: {}", acc);
+            KmclLogHelper.info("Using account: {}", acc);
             int code = LaunchInstance.launch(instanceName, acc);
-            LogBack.info("Minecraft exit code: {}", code);
+            KmclLogHelper.info("Minecraft exit code: {}", code);
             return code == 0 ? SUCCESSFUL : FAILED;
         } catch (IllegalArgumentException e) {
-            LogBack.error(e.getMessage());
+            KmclLogHelper.error(e.getMessage());
             return FAILED;
         } catch (IOException e) {
-            LogBack.error("Failed to launch instance '{}'", instanceName, e);
+            KmclLogHelper.error("Failed to launch instance '{}'", instanceName, e);
             return FAILED;
         }
     }

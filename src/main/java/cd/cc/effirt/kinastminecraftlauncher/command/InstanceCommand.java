@@ -1,9 +1,11 @@
 package cd.cc.effirt.kinastminecraftlauncher.command;
 
-import cd.cc.effirt.kinastminecraftlauncher.LogBack;
+import cd.cc.effirt.kinastminecraftlauncher.KmclLogHelper;
 import cd.cc.effirt.kinastminecraftlauncher.MinecraftLoaderEnum;
+import cd.cc.effirt.kinastminecraftlauncher.download.AssetInstaller;
 import cd.cc.effirt.kinastminecraftlauncher.download.LoaderInstaller;
 import cd.cc.effirt.kinastminecraftlauncher.download.VersionInstaller;
+import cd.cc.effirt.kinastminecraftlauncher.download.VersionJSONParser;
 import cd.cc.effirt.kinastminecraftlauncher.exception.UnsupportedLoaderException;
 import cd.cc.effirt.kinastminecraftlauncher.exception.VersionNotFoundException;
 import cd.cc.effirt.kinastminecraftlauncher.instance.InstanceList;
@@ -73,6 +75,10 @@ public class InstanceCommand implements Callable<Integer> {
                 description = "Retry attempts on download failure")
         int retry;
 
+        @Option(names = {"--thread"}, defaultValue = "64",
+                description = "Download thread")
+        int thread;
+
         @Option(names = {"--force", "-f"},
                 description = "Force add instance")
         boolean force;
@@ -83,16 +89,16 @@ public class InstanceCommand implements Callable<Integer> {
             try {
                 loader = MinecraftLoaderEnum.fromToken(loaderToken);
             } catch (IllegalArgumentException e) {
-                LogBack.error(e.getMessage());
+                KmclLogHelper.error(e.getMessage());
                 return USAGE;
             }
             try {
                 if (InstanceRegistry.get(name) != null && !force) {
-                    LogBack.error("Instance already exists: {}", name);
+                    KmclLogHelper.error("Instance already exists: {}", name);
                     return FAILED;
                 }
 
-                LogBack.info("Adding instance '{}' (Minecraft {}, {})...",
+                KmclLogHelper.info("Adding instance '{}' (Minecraft {}, {})...",
                         name, mcVersion, loader.displayName());
 
                 Path jsonFile = LoaderInstaller.install(loader, mcVersion, loaderVersion, name);
@@ -100,16 +106,16 @@ public class InstanceCommand implements Callable<Integer> {
                 if (LoaderInstaller.installsClientJar(loader)) {
                     VersionInstaller.installClient(name, jsonFile, retry);
                 }
-                VersionInstaller.installLibraries(name, jsonFile, retry);
-                VersionInstaller.installAssets(jsonFile, retry);
+                VersionInstaller.installLibraries(name, jsonFile, retry, thread);
+                AssetInstaller.install(VersionJSONParser.parse(jsonFile), retry, thread);
 
-                LogBack.info("Successfully added instance '{}' (Minecraft {})", name, mcVersion);
+                KmclLogHelper.info("Successfully added instance '{}' (Minecraft {})", name, mcVersion);
                 return SUCCESSFUL;
             } catch (VersionNotFoundException | UnsupportedLoaderException e) {
-                LogBack.error(e.getMessage());
+                KmclLogHelper.error(e.getMessage());
                 return USAGE;
             } catch (IOException e) {
-                LogBack.error("Failed to add '{}'", name, e);
+                KmclLogHelper.error("Failed to add '{}'", name, e);
                 return FAILED;
             }
         }
@@ -131,7 +137,7 @@ public class InstanceCommand implements Callable<Integer> {
                 InstanceManager.rename(oldName, newName);
                 return SUCCESSFUL;
             } catch (IOException e) {
-                LogBack.error("Failed to rename: {}", e.getMessage());
+                KmclLogHelper.error("Failed to rename: {}", e.getMessage());
                 return FAILED;
             }
         }
@@ -154,7 +160,7 @@ public class InstanceCommand implements Callable<Integer> {
                 InstanceManager.delete(name, data);
                 return SUCCESSFUL;
             } catch (IOException e) {
-                LogBack.error("Failed to delete: {}", e.getMessage(), e);
+                KmclLogHelper.error("Failed to delete: {}", e.getMessage(), e);
                 return FAILED;
             }
         }

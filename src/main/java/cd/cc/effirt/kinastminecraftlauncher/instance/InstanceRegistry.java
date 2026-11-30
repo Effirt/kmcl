@@ -1,6 +1,6 @@
 package cd.cc.effirt.kinastminecraftlauncher.instance;
 
-import cd.cc.effirt.kinastminecraftlauncher.KMCLPath;
+import cd.cc.effirt.kinastminecraftlauncher.KmclPath;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
@@ -23,7 +23,7 @@ public class InstanceRegistry {
             .create();
 
     public static Map<String, InstanceInfoRecord> loadAll() throws IOException {
-        Path f = KMCLPath.getKmclPath().resolve("instances.json");
+        Path f = KmclPath.getKmclPath().resolve("instances.json");
         if (!Files.exists(f)) return new LinkedHashMap<>();
         String json = Files.readString(f, StandardCharsets.UTF_8);
         if (json.isBlank()) return new LinkedHashMap<>();
@@ -52,7 +52,7 @@ public class InstanceRegistry {
     }
 
     private static void save(Map<String, InstanceInfoRecord> all) throws IOException {
-        Path f = KMCLPath.getKmclPath().resolve("instances.json");
+        Path f = KmclPath.getKmclPath().resolve("instances.json");
         Files.createDirectories(f.getParent());
         Path temp = Files.createTempFile(f.getParent(), ".tmp-", ".json");
         try {

@@ -1,6 +1,6 @@
 package cd.cc.effirt.kinastminecraftlauncher.download;
 
-import cd.cc.effirt.kinastminecraftlauncher.LogBack;
+import cd.cc.effirt.kinastminecraftlauncher.KmclLogHelper;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -28,7 +28,7 @@ public class VersionJSONParser {
         } catch (JsonParseException e) {
             // JsonSyntaxException 继承自 JsonParseException：一并转成 IOException，
             // 否则 picocli 不会捕获，启动/安装会直接打出堆栈
-            LogBack.error("Malformed version JSON: {}", file, e);
+            KmclLogHelper.error("Malformed version JSON: {}", file, e);
             throw new IOException("Malformed version JSON: " + file, e);
         }
     }

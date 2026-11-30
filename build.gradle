@@ -72,7 +72,6 @@ shadowJar {
 
 processResources {
 	def modVersion = "${project.mod_version}"
-	inputs.property "version", modVersion
 	filesMatching("kmcl.properties") {
 		filter {
 			line -> line.replace('${version}', modVersion)

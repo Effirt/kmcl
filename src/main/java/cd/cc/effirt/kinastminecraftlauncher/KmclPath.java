@@ -2,7 +2,7 @@ package cd.cc.effirt.kinastminecraftlauncher;
 
 import java.nio.file.Path;
 
-public class KMCLPath {
+public class KmclPath {
     private static final String KMCL_PATH = System.getenv("KMCL_PATH");
 
     public static Path getKmclPath() {
@@ -12,7 +12,7 @@ public class KMCLPath {
         } else {
             p = Path.of(KMCL_PATH).resolve(".kmcl").toAbsolutePath().normalize();
         }
-        LogBack.debug("Kmcl path in '{}'", p);
+        KmclLogHelper.debug("Kmcl path in '{}'", p);
         return p;
     }
 }
