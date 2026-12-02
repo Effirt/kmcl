@@ -79,7 +79,7 @@ public class LaunchInstance {
         Path javaExe;
         if (java != null && !java.isEmpty()) {
             javaExe = Path.of(java);
-            if (java.endsWith("javaw")) {
+            if (java.contains("javaw")) {
                 KmclLogHelper.warn("Now using 'javaw' for path '{}', need use 'java'", java);
             }
             KmclLogHelper.info("Using Java from '{}'", java);
@@ -192,7 +192,7 @@ public class LaunchInstance {
         ProcessBuilder pb = new ProcessBuilder(cmd);
         pb.directory(gameDir.toFile());
         if (inheritIO) {
-            if (java != null && java.endsWith("javaw")) {
+            if (java != null && java.contains("javaw")) {
                 KmclLogHelper.warn("Now using 'javaw', can not inherit IO");
             }
             pb.inheritIO();

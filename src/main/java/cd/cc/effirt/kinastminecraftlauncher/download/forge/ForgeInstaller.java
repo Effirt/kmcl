@@ -324,15 +324,14 @@ public class ForgeInstaller {
                 fetched++;
                 continue;
             }
-            try (ProgressBar pb = new ProgressBar()) {
-                pb.setCustomText(dest.getFileName().toString());
-                pb.start();
+            try {
                 // 官方优先，失败后换 BMCLAPI 镜像
                 List<String> sources = Mirrors.candidates(OFFICIAL_MAVEN + mavenPath(coord));
                 IOException last = null;
                 for (String url : sources) {
                     try {
-                        Http.getDownload(url, dest, pb);
+                        Http.getDownload(url, dest);
+                        KmclLogHelper.info("Downloaded '{}'", dest.getFileName().toString());
                         last = null;
                         break;
                     } catch (IOException e) {

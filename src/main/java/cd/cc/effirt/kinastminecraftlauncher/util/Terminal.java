@@ -5,11 +5,11 @@ import cd.cc.effirt.kinastminecraftlauncher.KmclLogHelper;
 import java.lang.foreign.*;
 import java.lang.invoke.MethodHandle;
 
-public class GetTerminalCodePage {
+public class Terminal {
     private static final String DLL = "kernel32.dll";
-    private static final int CODEPAGE = getCodePage();
+    private static final int CODEPAGE = codePage();
 
-    private static int getCodePage() {
+    private static int codePage() {
         try (Arena arena = Arena.ofConfined()) {
             Linker linker = Linker.nativeLinker();
             SymbolLookup kernel32 = SymbolLookup.libraryLookup(DLL, arena);
@@ -22,7 +22,7 @@ public class GetTerminalCodePage {
         }
     }
 
-    public static int get() {
+    public static int getCodePage() {
         return CODEPAGE;
     }
 }
