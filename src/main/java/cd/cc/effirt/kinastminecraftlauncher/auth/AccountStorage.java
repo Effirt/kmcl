@@ -31,15 +31,15 @@ public class AccountStorage {
         Files.createDirectories(this.dir);
     }
 
-    public List<Account> list() throws IOException {
+    public List<AccountRecord> list() throws IOException {
         List<Path> files;
         try (Stream<Path> s = Files.list(dir)) {
             files = s.filter(f -> f.getFileName().toString().endsWith(".json")).toList();
         }
-        List<Account> result = new ArrayList<>();
+        List<AccountRecord> result = new ArrayList<>();
         for (Path p : files) {
             try {
-                Account acc = read(p);
+                AccountRecord acc = read(p);
                 if (acc != null) result.add(acc);
             } catch (Exception e) {
                 KmclLogHelper.warn("Skip broken account file {}: {}", p, e.getMessage());
@@ -49,7 +49,7 @@ public class AccountStorage {
         return result;
     }
 
-    public Optional<Account> load(String name) throws IOException {
+    public Optional<AccountRecord> load(String name) throws IOException {
         Path p;
         try {
             p = fileFor(name);
@@ -60,7 +60,7 @@ public class AccountStorage {
         return Optional.ofNullable(read(p));
     }
 
-    public void save(Account account) throws IOException {
+    public void save(AccountRecord account) throws IOException {
         // 同 UUID 的其他文件（Mojang 改名场景）先删
         Path target = fileFor(account.name());
         List<Path> toDelete = new ArrayList<>();
@@ -69,7 +69,7 @@ public class AccountStorage {
                     .filter(f -> !f.getFileName().equals(target.getFileName()))
                     .forEach(f -> {
                         try {
-                            Account old = read(f);
+                            AccountRecord old = read(f);
                             if (old != null && old.uuid().equals(account.uuid())) toDelete.add(f);
                         } catch (Exception _) {}
                     });
@@ -108,10 +108,10 @@ public class AccountStorage {
         return dir.resolve(sanitize(name) + ".json");
     }
 
-    private Account read(Path p) throws IOException {
+    private AccountRecord read(Path p) throws IOException {
         String json = Files.readString(p, StandardCharsets.UTF_8);
         try {
-            return GSON.fromJson(json, Account.class);
+            return GSON.fromJson(json, AccountRecord.class);
         } catch (JsonSyntaxException e) {
             throw new IOException("Malformed JSON in " + p, e);
         }
@@ -144,7 +144,7 @@ public class AccountStorage {
         Files.deleteIfExists(dir.resolve(CURRENT_FILE));
     }
 
-    public static Account getAccount() throws IOException {
+    public static AccountRecord getAccount() throws IOException {
         AccountStorage storage = new AccountStorage(KmclPath.getKmclPath().resolve("accounts"));
 
         String targetName = storage.getCurrent()

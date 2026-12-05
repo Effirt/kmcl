@@ -86,10 +86,10 @@ public class ProgressBar implements AutoCloseable {
         }
         if (progressBar) {
             if (System.getProperty("stdout.encoding").equals("UTF-8") || Terminal.getCodePage() == 65001) {
-                sb.append(String.format("%3d%% │", pct));
+                sb.append(String.format("%3d%% ├", pct));
                 sb.append("█".repeat(filled));
-                sb.append("·".repeat(WIDTH - filled));
-                sb.append("│");
+                sb.append("-".repeat(WIDTH - filled));
+                sb.append("┤");
             } else {
                 sb.append(String.format("%3d%% |", pct));
                 sb.append("#".repeat(filled));

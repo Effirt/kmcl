@@ -3,7 +3,7 @@ package cd.cc.effirt.kinastminecraftlauncher.instance.launch;
 import cd.cc.effirt.kinastminecraftlauncher.KmclPath;
 import cd.cc.effirt.kinastminecraftlauncher.KmclLogHelper;
 import cd.cc.effirt.kinastminecraftlauncher.VersionProvider;
-import cd.cc.effirt.kinastminecraftlauncher.auth.Account;
+import cd.cc.effirt.kinastminecraftlauncher.auth.AccountRecord;
 import cd.cc.effirt.kinastminecraftlauncher.auth.AccountStorage;
 import cd.cc.effirt.kinastminecraftlauncher.auth.AccountTypeEnum;
 import cd.cc.effirt.kinastminecraftlauncher.download.VersionDownloader;
@@ -36,7 +36,7 @@ public class LaunchInstance {
     private static final String LOG4J_RESOURCE = "/minecraft-log4j2.xml";
     private static final String LOG4J_FILENAME = "kmcl-client.xml";
 
-    public static int launch(String instanceName, Account acc) throws IOException {
+    public static int launch(String instanceName, AccountRecord acc) throws IOException {
         // 1. 从 registry 反查 mcVersion / loader
         InstanceInfoRecord instInfo = InstanceRegistry.get(instanceName);
         if (instInfo == null) {
@@ -59,7 +59,7 @@ public class LaunchInstance {
         // 2. 实例目录 & 配置
         Path gameDir = KmclPath.getKmclPath().resolve("instances").resolve(instanceName);
         Files.createDirectories(gameDir);
-        InstanceConfig.load(instanceName);
+        InstanceConfig.load(KmclPath.getKmclPath().resolve("instances").resolve(instanceName));
         String java = InstanceConfig.getJava();
         String arguments = InstanceConfig.getArguments();
         String jvmArguments = InstanceConfig.getJvmArguments();
@@ -192,9 +192,6 @@ public class LaunchInstance {
         ProcessBuilder pb = new ProcessBuilder(cmd);
         pb.directory(gameDir.toFile());
         if (inheritIO) {
-            if (java != null && java.contains("javaw")) {
-                KmclLogHelper.warn("Now using 'javaw', can not inherit IO");
-            }
             pb.inheritIO();
         }
 
@@ -289,7 +286,7 @@ public class LaunchInstance {
     }
 
     private static Map<String, String> buildVars(String instanceName,
-                                                 Path gameDir, VersionInfo info, Account acc)
+                                                 Path gameDir, VersionInfo info, AccountRecord acc)
             throws IOException {
         Map<String, String> v = new HashMap<>();
         String uuid = acc.uuid().toString().replace("-", "");
@@ -304,7 +301,7 @@ public class LaunchInstance {
                     if (profile == null) {
                         profile = mgr.getMinecraftProfile().getUpToDate();
                     }
-                    Account updated = Account.msa(
+                    AccountRecord updated = AccountRecord.msa(
                             profile.getName(),
                             profile.getId(),
                             JavaAuthManager.toJson(mgr));

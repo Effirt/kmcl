@@ -5,7 +5,7 @@ import cd.cc.effirt.auroralib.log.Logger;
 
 public class KmclLogHelper {
     private static final Logger LOGGER = Log.getLogger("kmcl");
-    
+
     public static void info(String message) {
         LOGGER.info(message);
     }

@@ -1,6 +1,6 @@
 package cd.cc.effirt.kinastminecraftlauncher;
 
-import cd.cc.effirt.kinastminecraftlauncher.auth.Account;
+import cd.cc.effirt.kinastminecraftlauncher.auth.AccountRecord;
 import cd.cc.effirt.kinastminecraftlauncher.auth.AccountStorage;
 import cd.cc.effirt.kinastminecraftlauncher.command.AuthCommand;
 import cd.cc.effirt.kinastminecraftlauncher.command.InstanceCommand;
@@ -49,7 +49,7 @@ public class Main implements Callable<Integer> {
             return USAGE;
         }
         try {
-            Account acc = AccountStorage.getAccount();
+            AccountRecord acc = AccountStorage.getAccount();
             KmclLogHelper.info("Using account: {}", acc);
             int code = LaunchInstance.launch(instanceName, acc);
             KmclLogHelper.info("Minecraft exit code: {}", code);

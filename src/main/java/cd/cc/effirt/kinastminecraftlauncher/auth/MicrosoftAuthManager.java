@@ -18,7 +18,7 @@ public class MicrosoftAuthManager {
 
     private static final String USER_AGENT = "KinastMinecraftLauncher/" + VersionProvider.getVer();
 
-    public static Account login() throws IOException {
+    public static AccountRecord login() throws IOException {
         HttpClient httpClient = MinecraftAuth.createHttpClient(USER_AGENT);
 
         try {
@@ -33,7 +33,7 @@ public class MicrosoftAuthManager {
             UUID id = profile.getId();
             JsonObject tokens = JavaAuthManager.toJson(authManager);
 
-            return Account.msa(name, id, tokens);
+            return AccountRecord.msa(name, id, tokens);
         } catch (Exception e) {
             throw new IOException("Microsoft login failed", e);
         }

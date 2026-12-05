@@ -1,7 +1,7 @@
 package cd.cc.effirt.kinastminecraftlauncher.command;
 
 import cd.cc.effirt.kinastminecraftlauncher.KmclLogHelper;
-import cd.cc.effirt.kinastminecraftlauncher.auth.Account;
+import cd.cc.effirt.kinastminecraftlauncher.auth.AccountRecord;
 import cd.cc.effirt.kinastminecraftlauncher.auth.AccountStorage;
 import cd.cc.effirt.kinastminecraftlauncher.auth.MicrosoftAuthManager;
 import cd.cc.effirt.kinastminecraftlauncher.KmclPath;
@@ -52,9 +52,9 @@ public class AuthCommand implements Callable<Integer> {
             try {
                 AccountStorage storage = new AccountStorage(KmclPath.getKmclPath().resolve("accounts"));
 
-                Account acc = target.microsoft
+                AccountRecord acc = target.microsoft
                         ? MicrosoftAuthManager.login()
-                        : Account.offline(target.player);
+                        : AccountRecord.offline(target.player);
                 KmclLogHelper.info("Adding {} account: {} ({})", acc.type(), acc.name(), acc.uuid());
                 storage.save(acc);
                 return SUCCESSFUL;
@@ -108,7 +108,7 @@ public class AuthCommand implements Callable<Integer> {
                 }
                 var current = storage.getCurrent();
                 Table table = new Table("#", "Name", "Type", "UUID");
-                for (Account a : accounts) {
+                for (AccountRecord a : accounts) {
                     String marker = current.filter(n -> n.equals(a.name())).isPresent() ? ">" : ".";
                     table.row(marker, a.name(), a.type().toString(), a.uuid().toString());
                 }

@@ -27,7 +27,7 @@
       ]
     },
     {
-      "type": "cd.cc.effirt.kinastminecraftlauncher.auth.Account",
+      "type": "cd.cc.effirt.kinastminecraftlauncher.auth.AccountRecord",
       "methods": [
         {
           "name": "<init>",

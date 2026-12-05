@@ -1,6 +1,5 @@
 package cd.cc.effirt.kinastminecraftlauncher.instance.launch;
 
-import cd.cc.effirt.kinastminecraftlauncher.KmclPath;
 import cd.cc.effirt.kinastminecraftlauncher.KmclLogHelper;
 
 import java.io.BufferedReader;
@@ -13,10 +12,6 @@ import java.util.Properties;
 
 public class InstanceConfig {
     private static final Properties p = new Properties();
-
-    public static void load(String instanceName) {
-        load(KmclPath.getKmclPath().resolve("instances").resolve(instanceName));
-    }
 
     public static void load(Path gameDir) {
         Path config = gameDir.resolve("kmcl.properties");
