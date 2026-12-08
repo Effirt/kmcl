@@ -14,8 +14,6 @@ import picocli.CommandLine.Parameters;
 import java.io.IOException;
 import java.util.concurrent.Callable;
 
-import static cd.cc.effirt.kinastminecraftlauncher.ExitCode.*;
-
 @Command(name = "kmcl",
         mixinStandardHelpOptions = true,
         subcommands = {
@@ -37,7 +35,7 @@ public class Main implements Callable<Integer> {
         cl.setParameterExceptionHandler((e, _) -> {
             KmclLogHelper.error(e.getMessage());
             e.getCommandLine().usage(System.err);
-            return USAGE;
+            return ExitCode.USAGE.getCode();
         });
         System.exit(cl.execute(args));
     }
@@ -46,20 +44,20 @@ public class Main implements Callable<Integer> {
     public Integer call() {
         if (instanceName == null) {
             CommandLine.usage(this, System.err);
-            return USAGE;
+            return ExitCode.USAGE.getCode();
         }
         try {
             AccountRecord acc = AccountStorage.getAccount();
             KmclLogHelper.info("Using account: {}", acc);
             int code = LaunchInstance.launch(instanceName, acc);
             KmclLogHelper.info("Minecraft exit code: {}", code);
-            return code == 0 ? SUCCESSFUL : FAILED;
+            return code == 0 ? ExitCode.SUCCESSFUL.getCode() : ExitCode.FAILED.getCode();
         } catch (IllegalArgumentException e) {
             KmclLogHelper.error(e.getMessage());
-            return FAILED;
+            return ExitCode.FAILED.getCode();
         } catch (IOException e) {
             KmclLogHelper.error("Failed to launch instance '{}'", instanceName, e);
-            return FAILED;
+            return ExitCode.FAILED.getCode();
         }
     }
 }

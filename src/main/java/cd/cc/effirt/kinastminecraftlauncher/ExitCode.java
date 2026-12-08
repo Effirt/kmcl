@@ -1,7 +1,17 @@
 package cd.cc.effirt.kinastminecraftlauncher;
 
-public class ExitCode {
-    public static final int SUCCESSFUL = 0;
-    public static final int USAGE = 2;
-    public static final int FAILED = 3;
+public enum ExitCode {
+    SUCCESSFUL(0),
+    USAGE(2),
+    FAILED(3);
+
+    private final int i;
+
+    ExitCode(int i) {
+        this.i = i;
+    }
+
+    public int getCode() {
+        return i;
+    }
 }

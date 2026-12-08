@@ -1,11 +1,12 @@
 package cd.cc.effirt.kinastminecraftlauncher.command;
 
+import cd.cc.effirt.kinastminecraftlauncher.ExitCode;
 import cd.cc.effirt.kinastminecraftlauncher.KmclLogHelper;
 import cd.cc.effirt.kinastminecraftlauncher.MinecraftLoaderEnum;
 import cd.cc.effirt.kinastminecraftlauncher.download.AssetInstaller;
 import cd.cc.effirt.kinastminecraftlauncher.download.LoaderInstaller;
 import cd.cc.effirt.kinastminecraftlauncher.download.VersionInstaller;
-import cd.cc.effirt.kinastminecraftlauncher.download.VersionJSONParser;
+import cd.cc.effirt.kinastminecraftlauncher.download.VersionJsonParser;
 import cd.cc.effirt.kinastminecraftlauncher.exception.UnsupportedLoaderException;
 import cd.cc.effirt.kinastminecraftlauncher.exception.VersionNotFoundException;
 import cd.cc.effirt.kinastminecraftlauncher.instance.InstanceList;
@@ -20,8 +21,6 @@ import picocli.CommandLine.Model.CommandSpec;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.concurrent.Callable;
-
-import static cd.cc.effirt.kinastminecraftlauncher.ExitCode.*;
 
 @Command(name = "instance", aliases = {"inst"}, description = "Minecraft instance management",
         subcommands = {
@@ -38,7 +37,7 @@ public class InstanceCommand implements Callable<Integer> {
     @Override
     public Integer call() {
         spec.commandLine().usage(System.err);
-        return USAGE;
+        return ExitCode.USAGE.getCode();
     }
 
     // ==================== list ====================
@@ -48,7 +47,7 @@ public class InstanceCommand implements Callable<Integer> {
         @Override
         public Integer call() {
             InstanceList.list();
-            return SUCCESSFUL;
+            return ExitCode.SUCCESSFUL.getCode();
         }
     }
 
@@ -90,12 +89,12 @@ public class InstanceCommand implements Callable<Integer> {
                 loader = MinecraftLoaderEnum.fromToken(loaderToken);
             } catch (IllegalArgumentException e) {
                 KmclLogHelper.error(e.getMessage());
-                return USAGE;
+                return ExitCode.USAGE.getCode();
             }
             try {
                 if (InstanceRegistry.get(name) != null && !force) {
                     KmclLogHelper.error("Instance already exists: {}", name);
-                    return FAILED;
+                    return ExitCode.FAILED.getCode();
                 }
 
                 KmclLogHelper.info("Adding instance '{}' (Minecraft {}, {})...",
@@ -107,23 +106,23 @@ public class InstanceCommand implements Callable<Integer> {
                     VersionInstaller.installClient(name, jsonFile, retry);
                 }
                 VersionInstaller.installLibraries(name, jsonFile, retry, thread);
-                AssetInstaller.install(VersionJSONParser.parse(jsonFile), retry, thread);
+                AssetInstaller.install(VersionJsonParser.parse(jsonFile), retry, thread);
 
                 KmclLogHelper.info("Successfully added instance '{}' (Minecraft {})", name, mcVersion);
-                return SUCCESSFUL;
+                return ExitCode.FAILED.getCode();
             } catch (VersionNotFoundException | UnsupportedLoaderException e) {
                 KmclLogHelper.error(e.getMessage());
-                return USAGE;
+                return ExitCode.USAGE.getCode();
             } catch (IOException e) {
                 KmclLogHelper.error("Failed to add '{}'", name, e);
-                return FAILED;
+                return ExitCode.FAILED.getCode();
             }
         }
     }
 
     // ==================== rename ====================
 
-    @Command(name = "rename", description = "Rename an instance")
+    @Command(name = "ren", description = "Rename an instance")
     static class Rename implements Callable<Integer> {
         @Parameters(index = "0", paramLabel = "<instanceName>", description = "Current name")
         String oldName;
@@ -135,10 +134,10 @@ public class InstanceCommand implements Callable<Integer> {
         public Integer call() {
             try {
                 InstanceManager.rename(oldName, newName);
-                return SUCCESSFUL;
+                return ExitCode.SUCCESSFUL.getCode();
             } catch (IOException e) {
                 KmclLogHelper.error("Failed to rename: {}", e.getMessage());
-                return FAILED;
+                return ExitCode.FAILED.getCode();
             }
         }
     }
@@ -158,10 +157,10 @@ public class InstanceCommand implements Callable<Integer> {
         public Integer call() {
             try {
                 InstanceManager.delete(name, data);
-                return SUCCESSFUL;
+                return ExitCode.SUCCESSFUL.getCode();
             } catch (IOException e) {
                 KmclLogHelper.error("Failed to delete: {}", e.getMessage(), e);
-                return FAILED;
+                return ExitCode.FAILED.getCode();
             }
         }
     }

@@ -1,5 +1,6 @@
 package cd.cc.effirt.kinastminecraftlauncher.command;
 
+import cd.cc.effirt.kinastminecraftlauncher.ExitCode;
 import cd.cc.effirt.kinastminecraftlauncher.KmclLogHelper;
 import cd.cc.effirt.kinastminecraftlauncher.auth.AccountRecord;
 import cd.cc.effirt.kinastminecraftlauncher.auth.AccountStorage;
@@ -15,8 +16,6 @@ import picocli.CommandLine.Model.CommandSpec;
 
 import java.util.concurrent.Callable;
 
-import static cd.cc.effirt.kinastminecraftlauncher.ExitCode.*;
-
 @Command(name = "auth", description = "Auth management",
         subcommands = {
                 AuthCommand.Add.class,
@@ -31,7 +30,7 @@ public class AuthCommand implements Callable<Integer> {
     @Override
     public Integer call() {
         spec.commandLine().usage(System.err);
-        return USAGE;
+        return ExitCode.USAGE.getCode();
     }
 
     @Command(name = "add", description = "Add an account")
@@ -57,10 +56,10 @@ public class AuthCommand implements Callable<Integer> {
                         : AccountRecord.offline(target.player);
                 KmclLogHelper.info("Adding {} account: {} ({})", acc.type(), acc.name(), acc.uuid());
                 storage.save(acc);
-                return SUCCESSFUL;
+                return ExitCode.SUCCESSFUL.getCode();
             } catch (Exception e) {
                 KmclLogHelper.error("Failed to add account", e);
-                return FAILED;
+                return ExitCode.FAILED.getCode();
             }
         }
     }
@@ -79,7 +78,7 @@ public class AuthCommand implements Callable<Integer> {
 
                 if (!storage.delete(player)) {
                     KmclLogHelper.error("No such account: {}", player);
-                    return FAILED;
+                    return ExitCode.FAILED.getCode();
                 }
                 if (wasCurrent) {
                     storage.clearCurrent();
@@ -87,10 +86,10 @@ public class AuthCommand implements Callable<Integer> {
                 } else {
                     KmclLogHelper.info("Deleted account: {}", player);
                 }
-                return SUCCESSFUL;
+                return ExitCode.SUCCESSFUL.getCode();
             } catch (Exception e) {
                 KmclLogHelper.error("Failed to delete account", e);
-                return FAILED;
+                return ExitCode.FAILED.getCode();
             }
         }
     }
@@ -104,7 +103,7 @@ public class AuthCommand implements Callable<Integer> {
                 var accounts = storage.list();
                 if (accounts.isEmpty()) {
                     KmclLogHelper.info("No account");
-                    return SUCCESSFUL;
+                    return ExitCode.SUCCESSFUL.getCode();
                 }
                 var current = storage.getCurrent();
                 Table table = new Table("#", "Name", "Type", "UUID");
@@ -113,10 +112,10 @@ public class AuthCommand implements Callable<Integer> {
                     table.row(marker, a.name(), a.type().toString(), a.uuid().toString());
                 }
                 IO.println(table.render());
-                return SUCCESSFUL;
+                return ExitCode.SUCCESSFUL.getCode();
             } catch (Exception e) {
                 KmclLogHelper.error("Failed to list accounts", e);
-                return FAILED;
+                return ExitCode.FAILED.getCode();
             }
         }
     }
@@ -135,14 +134,14 @@ public class AuthCommand implements Callable<Integer> {
                             name -> KmclLogHelper.info("Current account: {}", name),
                             () -> KmclLogHelper.info("No account in use")
                     );
-                    return SUCCESSFUL;
+                    return ExitCode.SUCCESSFUL.getCode();
                 }
                 storage.setCurrent(player);
                 KmclLogHelper.info("Now using account: {}", player);
-                return SUCCESSFUL;
+                return ExitCode.SUCCESSFUL.getCode();
             } catch (Exception e) {
                 KmclLogHelper.error("Failed to set current account", e);
-                return FAILED;
+                return ExitCode.FAILED.getCode();
             }
         }
     }

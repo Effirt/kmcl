@@ -3,7 +3,7 @@ package cd.cc.effirt.kinastminecraftlauncher.download.loader;
 import cd.cc.effirt.kinastminecraftlauncher.KmclPath;
 import cd.cc.effirt.kinastminecraftlauncher.KmclLogHelper;
 import cd.cc.effirt.kinastminecraftlauncher.download.VersionDownloader;
-import cd.cc.effirt.kinastminecraftlauncher.download.VersionJSONParser;
+import cd.cc.effirt.kinastminecraftlauncher.download.VersionJsonParser;
 import cd.cc.effirt.kinastminecraftlauncher.instance.InstanceInfoRecord;
 import cd.cc.effirt.kinastminecraftlauncher.instance.InstanceRegistry;
 import com.google.gson.JsonElement;
@@ -39,7 +39,7 @@ public class Loaders {
         JsonObject toWrite = loaderJson;
         try {
             if (hasInherits(loaderJson)) {
-                toWrite = VersionJSONParser.resolve(loaderJson, source);
+                toWrite = VersionJsonParser.resolve(loaderJson, source);
             }
         } catch (IOException e) {
             KmclLogHelper.warn("Could not flatten inheritsFrom for '{}' ({}); writing as-is",
@@ -55,7 +55,7 @@ public class Loaders {
 
     /** 供继承链解析器使用的版本来源。 */
     @FunctionalInterface
-    public interface MinecraftVersionSource extends VersionJSONParser.VersionProvider {
+    public interface MinecraftVersionSource extends VersionJsonParser.VersionProvider {
     }
 
     /** 默认来源：Mojang version_manifest。 */

@@ -4,14 +4,14 @@ import java.io.IOException;
 
 public class VersionNotFoundException extends IOException {
 
-    private final String version;
+    private final String s;
 
-    public VersionNotFoundException(String version) {
-        super("Unknown Minecraft version: " + version);
-        this.version = version;
+    public VersionNotFoundException(String s) {
+        super("Unknown Minecraft version: " + s);
+        this.s = s;
     }
 
     public String version() {
-        return version;
+        return s;
     }
 }

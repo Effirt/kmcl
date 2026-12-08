@@ -9,13 +9,11 @@ import java.util.Comparator;
 import java.util.stream.Stream;
 
 public class FilesUtil {
-
-    /** 递归删除目录（或文件），静默忽略单个删除失败。 */
-    public static void deleteRecursively(Path dir) throws IOException {
-        try (Stream<Path> s = Files.walk(dir)) {
-            s.sorted(Comparator.reverseOrder()).forEach(p -> {
+    public static void deleteRecursively(Path p) throws IOException {
+        try (Stream<Path> sp = Files.walk(p)) {
+            sp.sorted(Comparator.reverseOrder()).forEach(p1 -> {
                 try {
-                    Files.deleteIfExists(p);
+                    Files.deleteIfExists(p1);
                 } catch (IOException e) {
                     KmclLogHelper.error("Failed to delete file", e);
                 }

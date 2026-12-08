@@ -1,5 +1,6 @@
 package cd.cc.effirt.kinastminecraftlauncher.command;
 
+import cd.cc.effirt.kinastminecraftlauncher.ExitCode;
 import cd.cc.effirt.kinastminecraftlauncher.KmclLogHelper;
 import cd.cc.effirt.kinastminecraftlauncher.note.NoteRecord;
 import cd.cc.effirt.kinastminecraftlauncher.note.NoteStorage;
@@ -11,8 +12,6 @@ import picocli.CommandLine.Model.CommandSpec;
 
 import java.io.IOException;
 import java.util.concurrent.Callable;
-
-import static cd.cc.effirt.kinastminecraftlauncher.ExitCode.*;
 
 @Command(name = "note", description = "Note management",
         subcommands = {
@@ -28,7 +27,7 @@ public class NoteCommand implements Callable<Integer> {
     @Override
     public Integer call() {
         spec.commandLine().usage(System.err);
-        return USAGE;
+        return ExitCode.USAGE.getCode();
     }
 
     // ==================== list ====================
@@ -38,7 +37,7 @@ public class NoteCommand implements Callable<Integer> {
         @Override
         public Integer call() {
             NoteStorage.list();
-            return SUCCESSFUL;
+            return ExitCode.SUCCESSFUL.getCode();
         }
     }
 
@@ -62,17 +61,17 @@ public class NoteCommand implements Callable<Integer> {
             try {
                 if (!force && NoteStorage.exists(title)) {
                     KmclLogHelper.error("Note already exists: {} (use --force to overwrite)", title);
-                    return FAILED;
+                    return ExitCode.FAILED.getCode();
                 }
                 NoteStorage.write(title, content);
                 KmclLogHelper.info("Saved note '{}'", title.trim());
-                return SUCCESSFUL;
+                return ExitCode.SUCCESSFUL.getCode();
             } catch (IllegalArgumentException e) {
                 KmclLogHelper.error(e.getMessage());
-                return USAGE;
+                return ExitCode.USAGE.getCode();
             } catch (IOException e) {
                 KmclLogHelper.error("Failed to write note '{}'", title, e);
-                return FAILED;
+                return ExitCode.FAILED.getCode();
             }
         }
     }
@@ -89,17 +88,17 @@ public class NoteCommand implements Callable<Integer> {
             try {
                 if (!NoteStorage.exists(title)) {
                     KmclLogHelper.error("Note not found: {}", title);
-                    return FAILED;
+                    return ExitCode.FAILED.getCode();
                 }
                 NoteRecord note = NoteStorage.load(title);
                 IO.println(note.context().stripTrailing());
-                return SUCCESSFUL;
+                return ExitCode.SUCCESSFUL.getCode();
             } catch (IllegalArgumentException e) {
                 KmclLogHelper.error(e.getMessage());
-                return USAGE;
+                return ExitCode.USAGE.getCode();
             } catch (IOException e) {
                 KmclLogHelper.error("Failed to read note '{}'", title, e);
-                return FAILED;
+                return ExitCode.FAILED.getCode();
             }
         }
     }
@@ -116,16 +115,16 @@ public class NoteCommand implements Callable<Integer> {
             try {
                 if (!NoteStorage.delete(title)) {
                     KmclLogHelper.error("Note not found: {}", title);
-                    return FAILED;
+                    return ExitCode.FAILED.getCode();
                 }
                 KmclLogHelper.info("Deleted note '{}'", title.trim());
-                return SUCCESSFUL;
+                return ExitCode.SUCCESSFUL.getCode();
             } catch (IllegalArgumentException e) {
                 KmclLogHelper.error(e.getMessage());
-                return USAGE;
+                return ExitCode.USAGE.getCode();
             } catch (IOException e) {
                 KmclLogHelper.error("Failed to delete note '{}'", title, e);
-                return FAILED;
+                return ExitCode.FAILED.getCode();
             }
         }
     }

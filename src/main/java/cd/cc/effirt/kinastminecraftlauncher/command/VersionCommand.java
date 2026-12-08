@@ -1,5 +1,6 @@
 package cd.cc.effirt.kinastminecraftlauncher.command;
 
+import cd.cc.effirt.kinastminecraftlauncher.ExitCode;
 import cd.cc.effirt.kinastminecraftlauncher.minecraft.MinecraftVersionList;
 import picocli.CommandLine.ArgGroup;
 import picocli.CommandLine.Command;
@@ -10,9 +11,6 @@ import picocli.CommandLine.Spec;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.concurrent.Callable;
-
-import static cd.cc.effirt.kinastminecraftlauncher.ExitCode.SUCCESSFUL;
-import static cd.cc.effirt.kinastminecraftlauncher.ExitCode.USAGE;
 
 @Command(name = "version", aliases = {"ver"}, description = "View Minecraft version list")
 public class VersionCommand implements Callable<Integer> {
@@ -56,7 +54,7 @@ public class VersionCommand implements Callable<Integer> {
         // 无任何参数 → 显示 help
         if (!all && !latest && !release && !snapshot && !old) {
             spec.commandLine().usage(System.err);
-            return USAGE;
+            return ExitCode.USAGE.getCode();
         }
 
         Set<String> types = new LinkedHashSet<>();
@@ -74,6 +72,6 @@ public class VersionCommand implements Callable<Integer> {
         } else {
             MinecraftVersionList.printByTypes(types);
         }
-        return SUCCESSFUL;
+        return ExitCode.SUCCESSFUL.getCode();
     }
 }

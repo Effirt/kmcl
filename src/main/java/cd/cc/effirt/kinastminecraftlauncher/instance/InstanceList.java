@@ -8,40 +8,39 @@ import java.util.Map;
 
 public class InstanceList {
     public static void list() {
-        Map<String, InstanceInfoRecord> all;
+        Map<String, InstanceInfoRecord> msiir;
         try {
-            all = InstanceRegistry.loadAll();
+            msiir = InstanceRegistry.loadAll();
         } catch (IOException e) {
             KmclLogHelper.error("Failed to read instances.json", e);
             return;
         }
 
-        if (all.isEmpty()) {
+        if (msiir.isEmpty()) {
             KmclLogHelper.info("No installed instance found");
             return;
         }
 
-        Table table = new Table("#", "Name", "Minecraft", "Loader");
+        Table t = new Table("#", "Name", "Minecraft", "Loader");
         int i = 0;
-        for (var e : all.entrySet().stream()
-                .sorted(Map.Entry.comparingByKey()).toList()) {
-            table.row(String.valueOf(i), e.getKey(),
-                    e.getValue().minecraftVersion(), formatLoader(e.getValue()));
+        for (var mesiir : msiir.entrySet().stream().sorted(Map.Entry.comparingByKey()).toList()) {
+            t.row(String.valueOf(i), mesiir.getKey(),
+                    mesiir.getValue().minecraftVersion(), formatLoader(mesiir.getValue()));
             i++;
         }
-        IO.println(table.render());
+        IO.println(t.render());
     }
 
-    private static String formatLoader(InstanceInfoRecord info) {
-        String loader = info.loader();
-        if (loader == null || loader.isBlank() || loader.equals("vanilla")) return "Vanilla";
-        String v = info.loaderVersion();
-        String name = switch (loader) {
+    private static String formatLoader(InstanceInfoRecord iir) {
+        String s = iir.loader();
+        if (s == null || s.isBlank() || s.equals("vanilla")) return "Vanilla";
+        String s1 = iir.loaderVersion();
+        String s2 = switch (s) {
             case "fabric" -> "Fabric";
             case "neoforge" -> "NeoForge";
             case "forge" -> "Forge";
-            default -> loader;
+            default -> s;
         };
-        return v != null && !v.isBlank() ? name + " " + v : name;
+        return s1 != null && !s1.isBlank() ? s2 + " " + s1 : s2;
     }
 }

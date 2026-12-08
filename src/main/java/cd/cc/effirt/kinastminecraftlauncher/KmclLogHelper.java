@@ -4,37 +4,37 @@ import cd.cc.effirt.auroralib.log.Log;
 import cd.cc.effirt.auroralib.log.Logger;
 
 public class KmclLogHelper {
-    private static final Logger LOGGER = Log.getLogger("kmcl");
+    private static final Logger L = Log.getLogger("kmcl");
 
-    public static void info(String message) {
-        LOGGER.info(message);
+    public static void info(String s) {
+        L.info(s);
     }
     
-    public static void info(String format, Object... args) {
-        LOGGER.info(format, args);
+    public static void info(String s, Object... o) {
+        L.info(s, o);
     }
     
-    public static void warn(String message) {
-        LOGGER.warn(message);
+    public static void warn(String s) {
+        L.warn(s);
     }
     
-    public static void warn(String format, Object... args) {
-        LOGGER.warn(format, args);
+    public static void warn(String s, Object... o) {
+        L.warn(s, o);
     }
     
-    public static void error(String message) {
-        LOGGER.error(message);
+    public static void error(String s) {
+        L.error(s);
     }
     
-    public static void error(String format, Object... args) {
-        LOGGER.error(format, args);
+    public static void error(String s, Object... o) {
+        L.error(s, o);
     }
     
-    public static void debug(String message) {
-        LOGGER.debug(message);
+    public static void debug(String s) {
+        L.debug(s);
     }
     
-    public static void debug(String format, Object... args) {
-        LOGGER.debug(format, args);
+    public static void debug(String s, Object... o) {
+        L.debug(s, o);
     }
 }

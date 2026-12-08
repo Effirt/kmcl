@@ -15,14 +15,14 @@ public record AccountRecord(String name, UUID uuid, AccountTypeEnum type, JsonOb
             throw new IllegalArgumentException("MSA account requires tokens");
     }
 
-    public static AccountRecord offline(String name) {
+    public static AccountRecord offline(String s) {
         UUID uuid = UUID.nameUUIDFromBytes(
-                ("OfflinePlayer:" + name).getBytes(StandardCharsets.UTF_8));
-        return new AccountRecord(name, uuid, AccountTypeEnum.OFFLINE, null);
+                ("OfflinePlayer:" + s).getBytes(StandardCharsets.UTF_8));
+        return new AccountRecord(s, uuid, AccountTypeEnum.OFFLINE, null);
     }
 
-    public static AccountRecord msa(String name, UUID uuid, JsonObject tokens) {
-        return new AccountRecord(name, uuid, AccountTypeEnum.MSA, tokens);
+    public static AccountRecord msa(String s, UUID uuid, JsonObject jo) {
+        return new AccountRecord(s, uuid, AccountTypeEnum.MSA, jo);
     }
 
     @Override

@@ -18,7 +18,7 @@ public class AssetInstaller {
 
     private static final String OBJECT_URL = "https://resources.download.minecraft.net/";
 
-    public static void install(VersionJSONParser.VersionInfo info, int maxAttempts, int thread)
+    public static void install(VersionJsonParser.VersionInfo info, int maxAttempts, int thread)
             throws IOException {
         installLogging(info, maxAttempts);
         installObjects(info, maxAttempts, thread);
@@ -26,7 +26,7 @@ public class AssetInstaller {
 
     // ============ logging ============
 
-    public static void installLogging(VersionJSONParser.VersionInfo info, int maxAttempts)
+    public static void installLogging(VersionJsonParser.VersionInfo info, int maxAttempts)
             throws IOException {
         var logging = info.loggingClient();
         if (logging == null || logging.file() == null || logging.file().url() == null) {
@@ -67,7 +67,7 @@ public class AssetInstaller {
 
     // ============ index + objects ============
 
-    private static void installObjects(VersionJSONParser.VersionInfo info, int maxAttempts, int thread)
+    private static void installObjects(VersionJsonParser.VersionInfo info, int maxAttempts, int thread)
             throws IOException {
         var ai = info.assetIndex();
         if (ai == null || ai.url() == null) {
@@ -105,7 +105,7 @@ public class AssetInstaller {
         DownloadBatch.run(new ArrayList<>(tasks.values()), maxAttempts, "assets", thread);
     }
 
-    private static void ensureIndex(VersionJSONParser.AssetIndex ai, Path target, int maxAttempts)
+    private static void ensureIndex(VersionJsonParser.AssetIndex ai, Path target, int maxAttempts)
             throws IOException {
         if (Files.exists(target) && (ai.size() <= 0 || Files.size(target) == ai.size())) return;
 

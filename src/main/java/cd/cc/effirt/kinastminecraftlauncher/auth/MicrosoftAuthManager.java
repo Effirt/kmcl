@@ -16,24 +16,22 @@ import java.util.function.Consumer;
 
 public class MicrosoftAuthManager {
 
-    private static final String USER_AGENT = "KinastMinecraftLauncher/" + VersionProvider.getVer();
+    private static final String S = "KinastMinecraftLauncher/" + VersionProvider.getVer();
 
     public static AccountRecord login() throws IOException {
-        HttpClient httpClient = MinecraftAuth.createHttpClient(USER_AGENT);
-
+        HttpClient hc = MinecraftAuth.createHttpClient(S);
         try {
-            JavaAuthManager authManager = JavaAuthManager.create(httpClient)
+            JavaAuthManager jam = JavaAuthManager.create(hc)
                     .login(
-                            (client, config, consumer) -> new DeviceCodeMsaAuthService(client, config, consumer, 15 * 60_000),
-                            (Consumer<MsaDeviceCode>) deviceCode -> KmclLogHelper.info(deviceCode.getDirectVerificationUri())
+                            (hc1, mac, cmdc) -> new DeviceCodeMsaAuthService(hc1, mac, cmdc, 15 * 60_000),
+                            (Consumer<MsaDeviceCode>) cmdc -> KmclLogHelper.info(cmdc.getDirectVerificationUri())
                     );
 
-            MinecraftProfile profile = authManager.getMinecraftProfile().getUpToDate();
-            String name = profile.getName();
-            UUID id = profile.getId();
-            JsonObject tokens = JavaAuthManager.toJson(authManager);
-
-            return AccountRecord.msa(name, id, tokens);
+            MinecraftProfile mp = jam.getMinecraftProfile().getUpToDate();
+            String s = mp.getName();
+            UUID uuid = mp.getId();
+            JsonObject jo = JavaAuthManager.toJson(jam);
+            return AccountRecord.msa(s, uuid, jo);
         } catch (Exception e) {
             throw new IOException("Microsoft login failed", e);
         }

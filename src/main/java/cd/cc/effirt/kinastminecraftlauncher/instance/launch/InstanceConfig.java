@@ -22,12 +22,12 @@ public class InstanceConfig {
                 KmclLogHelper.error("Failed to read instance config", e);
             }
         } else {
-            p.setProperty("java", "");
+            p.setProperty("javaExecutable", "");
             p.setProperty("jvmArguments", "");
             p.setProperty("arguments", "");
-            p.setProperty("minMemoryByte", "");
-            p.setProperty("maxMemoryByte", "");
-            p.setProperty("defaultJvmArguments", "true");
+            p.setProperty("minMemoryBytes", "");
+            p.setProperty("maxMemoryBytes", "");
+            p.setProperty("defaultJvmArgumentsForVersionJson", "true");
             p.setProperty("inheritIO", "true");
             p.setProperty("waitForMinecraft", "true");
             try {
@@ -41,8 +41,8 @@ public class InstanceConfig {
         }
     }
 
-    public static String getJava() {
-        return p.getProperty("java", null);
+    public static String getJavaExecutable() {
+        return p.getProperty("javaExecutable", null);
     }
 
     public static String getJvmArguments() {
@@ -53,28 +53,27 @@ public class InstanceConfig {
         return p.getProperty("arguments", null);
     }
 
-    public static String getMinMemoryByte() {
-        return p.getProperty("minMemoryByte", null);
+    public static String getMinMemoryBytes() {
+        return p.getProperty("minMemoryBytes", null);
     }
 
-    public static String getMaxMemoryByte() {
-        return p.getProperty("maxMemoryByte", null);
+    public static String getMaxMemoryBytes() {
+        return p.getProperty("maxMemoryBytes", null);
     }
 
     public static boolean getInheritIO() {
-        String s = p.getProperty("inheritIO");
-        return switch (s) {
-            case "true" -> true;
-            case "false" -> false;
-            default -> {
-                KmclLogHelper.warn("Invalid value '{}'", s);
-                yield true;
-            }
-        };
+        return getBoolean(p.getProperty("inheritIO"));
     }
 
     public static boolean getWaitForMinecraft() {
-        String s = p.getProperty("waitForMinecraft");
+        return getBoolean(p.getProperty("waitForMinecraft"));
+    }
+
+    public static boolean getDefaultJvmArgumentsForVersionJson() {
+        return getBoolean(p.getProperty("defaultJvmArgumentsForVersionJson"));
+    }
+
+    private static boolean getBoolean(String s) {
         return switch (s) {
             case "true" -> true;
             case "false" -> false;
@@ -84,17 +83,4 @@ public class InstanceConfig {
             }
         };
     }
-
-    public static boolean getDefaultJvmArguments() {
-        String s = p.getProperty("defaultJvmArguments");
-        return switch (s) {
-            case "true" -> true;
-            case "false" -> false;
-            default -> {
-                KmclLogHelper.warn("Invalid value '{}'", s);
-                yield true;
-            }
-        };
-    }
-
 }

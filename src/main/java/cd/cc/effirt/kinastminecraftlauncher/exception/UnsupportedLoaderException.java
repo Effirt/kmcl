@@ -6,14 +6,14 @@ import java.io.IOException;
 
 public class UnsupportedLoaderException extends IOException {
 
-    private final MinecraftLoaderEnum loader;
+    private final MinecraftLoaderEnum mle;
 
-    public UnsupportedLoaderException(MinecraftLoaderEnum loader) {
-        super("Unsupported loader for direct version-JSON download: " + loader);
-        this.loader = loader;
+    public UnsupportedLoaderException(MinecraftLoaderEnum mle) {
+        super("Unsupported loader for direct version-JSON download: " + mle);
+        this.mle = mle;
     }
 
     public MinecraftLoaderEnum loader() {
-        return loader;
+        return mle;
     }
 }

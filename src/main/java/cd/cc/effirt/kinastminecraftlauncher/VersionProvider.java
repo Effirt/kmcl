@@ -8,17 +8,17 @@ import java.util.Properties;
 import picocli.CommandLine;
 
 public class VersionProvider implements CommandLine.IVersionProvider {
-    private static final String VERSION_RESOURCE = "/kmcl.properties";
+    private static final String S = "/kmcl.properties";
 
     private static String doLoadVersion() {
-        try (InputStream is = VersionProvider.class.getResourceAsStream(VERSION_RESOURCE)) {
+        try (InputStream is = VersionProvider.class.getResourceAsStream(S)) {
             if (is == null) return "0.0.0";
             Properties p = new Properties();
             p.load(is);
             String s = p.getProperty("version");
             return (s == null || s.isBlank()) ? "0.0.0" : s;
         } catch (IOException e) {
-            KmclLogHelper.error("Failed to read '{}'", VERSION_RESOURCE, e);
+            KmclLogHelper.error("Failed to read '{}'", S, e);
             return "0.0.0";
         }
     }

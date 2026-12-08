@@ -7,10 +7,10 @@ import cd.cc.effirt.kinastminecraftlauncher.auth.AccountRecord;
 import cd.cc.effirt.kinastminecraftlauncher.auth.AccountStorage;
 import cd.cc.effirt.kinastminecraftlauncher.auth.AccountTypeEnum;
 import cd.cc.effirt.kinastminecraftlauncher.download.VersionDownloader;
-import cd.cc.effirt.kinastminecraftlauncher.download.VersionJSONParser;
-import cd.cc.effirt.kinastminecraftlauncher.download.VersionJSONParser.Argument;
-import cd.cc.effirt.kinastminecraftlauncher.download.VersionJSONParser.Library;
-import cd.cc.effirt.kinastminecraftlauncher.download.VersionJSONParser.VersionInfo;
+import cd.cc.effirt.kinastminecraftlauncher.download.VersionJsonParser;
+import cd.cc.effirt.kinastminecraftlauncher.download.VersionJsonParser.Argument;
+import cd.cc.effirt.kinastminecraftlauncher.download.VersionJsonParser.Library;
+import cd.cc.effirt.kinastminecraftlauncher.download.VersionJsonParser.VersionInfo;
 import cd.cc.effirt.kinastminecraftlauncher.instance.InstanceInfoRecord;
 import cd.cc.effirt.kinastminecraftlauncher.instance.InstanceRegistry;
 import cd.cc.effirt.kinastminecraftlauncher.util.JavaFinder;
@@ -60,13 +60,13 @@ public class LaunchInstance {
         Path gameDir = KmclPath.getKmclPath().resolve("instances").resolve(instanceName);
         Files.createDirectories(gameDir);
         InstanceConfig.load(KmclPath.getKmclPath().resolve("instances").resolve(instanceName));
-        String java = InstanceConfig.getJava();
+        String java = InstanceConfig.getJavaExecutable();
         String arguments = InstanceConfig.getArguments();
         String jvmArguments = InstanceConfig.getJvmArguments();
-        String maxMemoryByte = InstanceConfig.getMaxMemoryByte();
-        String minMemoryByte = InstanceConfig.getMinMemoryByte();
+        String maxMemoryByte = InstanceConfig.getMaxMemoryBytes();
+        String minMemoryByte = InstanceConfig.getMinMemoryBytes();
         // 是否采用 version JSON 里的默认参数（kmcl.properties: defaultJvmArguments）
-        boolean defaultJvmArguments = InstanceConfig.getDefaultJvmArguments();
+        boolean defaultJvmArguments = InstanceConfig.getDefaultJvmArgumentsForVersionJson();
         boolean inheritIO = InstanceConfig.getInheritIO();
         boolean waitForMinecraft = InstanceConfig.getWaitForMinecraft();
 
@@ -80,7 +80,7 @@ public class LaunchInstance {
         if (java != null && !java.isEmpty()) {
             javaExe = Path.of(java);
             if (java.contains("javaw")) {
-                KmclLogHelper.warn("Now using 'javaw' for path '{}', need use 'java'", java);
+                KmclLogHelper.warn("Now using 'javaw' executable for path '{}', need use 'java' executable", java);
             }
             KmclLogHelper.info("Using Java from '{}'", java);
         } else {
@@ -256,7 +256,7 @@ public class LaunchInstance {
      * Forge/NeoForge 实例），在内存里解析继承链后再使用。
      */
     static VersionInfo loadVersion(Path jsonFile, InstanceInfoRecord instInfo) throws IOException {
-        VersionInfo info = VersionJSONParser.parse(jsonFile);
+        VersionInfo info = VersionJsonParser.parse(jsonFile);
         if (!info.inherited()) return info;
 
         JsonObject raw;
@@ -271,11 +271,11 @@ public class LaunchInstance {
                 instInfo == null ? jsonFile.getFileName() : instInfo.loader());
         JsonObject merged;
         try {
-            merged = VersionJSONParser.resolve(raw, VersionDownloader::fetchVanillaJson);
+            merged = VersionJsonParser.resolve(raw, VersionDownloader::fetchVanillaJson);
         } catch (IOException e) {
             throw new IOException("Failed to resolve inheritsFrom '" + parent + "' of " + jsonFile, e);
         }
-        return VersionJSONParser.parse(merged, info.mcVersion());
+        return VersionJsonParser.parse(merged, info.mcVersion());
     }
 
     private static String loaderLabel(InstanceInfoRecord info) {

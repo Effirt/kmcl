@@ -7,34 +7,32 @@ import java.util.ArrayList;
 import java.util.zip.ZipFile;
 
 public class NativeExtractor {
+    public static void extract(Path p, Path p1, VersionJsonParser.Extract vjpe) throws IOException {
+        var als = new ArrayList<String>();
+        als.add("META-INF/");
+        if (vjpe != null) als.addAll(vjpe.exclude());
 
-    public static void extract(Path jar, Path dest, VersionJSONParser.Extract extract)
-            throws IOException {
-        var exclude = new ArrayList<String>();
-        exclude.add("META-INF/");
-        if (extract != null) exclude.addAll(extract.exclude());
+        Files.createDirectories(p1);
 
-        Files.createDirectories(dest);
-
-        try (var zip = new ZipFile(jar.toFile())) {
-            var it = zip.entries();
+        try (var zf = new ZipFile(p.toFile())) {
+            var it = zf.entries();
             while (it.hasMoreElements()) {
-                var entry = it.nextElement();
-                if (entry.isDirectory()) continue;
+                var eze = it.nextElement();
+                if (eze.isDirectory()) continue;
 
-                var name = entry.getName();
-                if (exclude.stream().anyMatch(name::startsWith)) continue;
+                var s = eze.getName();
+                if (als.stream().anyMatch(s::startsWith)) continue;
 
-                int slash = name.lastIndexOf('/');
-                var fileName = slash >= 0 ? name.substring(slash + 1) : name;
-                if (fileName.isEmpty() || fileName.equals(".") || fileName.equals("..")) continue;
+                int i = s.lastIndexOf('/');
+                var s1 = i >= 0 ? s.substring(i + 1) : s;
+                if (s1.isEmpty() || s1.equals(".") || s1.equals("..")) continue;
 
-                var out = dest.resolve(fileName).normalize();
-                if (!out.startsWith(dest)) continue;      // 防御
+                var p2 = p1.resolve(s1).normalize();
+                if (!p2.startsWith(p1)) continue;
 
-                try (var in = zip.getInputStream(entry);
-                     var os = Files.newOutputStream(out)) {
-                    in.transferTo(os);
+                try (var is = zf.getInputStream(eze);
+                     var os = Files.newOutputStream(p2)) {
+                    is.transferTo(os);
                 }
             }
         }

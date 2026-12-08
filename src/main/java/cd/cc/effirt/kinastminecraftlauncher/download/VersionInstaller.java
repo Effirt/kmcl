@@ -28,7 +28,7 @@ public class VersionInstaller {
     /** Mojang 的库仓库：launchwrapper、vecmath、lzma 等只在这里，不在 Maven Central。 */
     private static final String LIBRARIES_MINECRAFT = "https://libraries.minecraft.net/";
 
-    private static boolean hasMavenCoordinateOnly(VersionJSONParser.Library lib) {
+    private static boolean hasMavenCoordinateOnly(VersionJsonParser.Library lib) {
         if (lib.downloads() != null) return false;
         String name = lib.name();
         return name != null && MAVEN_COORDINATE.matcher(name).matches();
@@ -52,7 +52,7 @@ public class VersionInstaller {
      *
      * @return 下载地址；无法确定时返回 {@code null}（保持“跳过”语义）
      */
-    private static String coordinateOnlyUrl(VersionJSONParser.Library lib) {
+    private static String coordinateOnlyUrl(VersionJsonParser.Library lib) {
         String path = lib.mavenPath();
         String group = lib.groupId();
         if (path.isBlank() || group == null) return null;
@@ -68,10 +68,10 @@ public class VersionInstaller {
     // ============ client.jar ============
 
     public static void installClient(String instanceName, Path versionJson, int maxAttempts) throws IOException {
-        installClient(instanceName, VersionJSONParser.parse(versionJson), maxAttempts);
+        installClient(instanceName, VersionJsonParser.parse(versionJson), maxAttempts);
     }
 
-    public static void installClient(String instanceName, VersionJSONParser.VersionInfo info,
+    public static void installClient(String instanceName, VersionJsonParser.VersionInfo info,
                                      int maxAttempts) throws IOException {
         String mcVersion = info.mcVersion();
         installClient(instanceName, info, maxAttempts,
@@ -83,7 +83,7 @@ public class VersionInstaller {
      *
      * @param jarName 实例目录下的目标文件名，默认 {@code <mcVersion>.jar}
      */
-    public static void installClient(String instanceName, VersionJSONParser.VersionInfo info, int maxAttempts, String jarName) throws IOException {
+    public static void installClient(String instanceName, VersionJsonParser.VersionInfo info, int maxAttempts, String jarName) throws IOException {
         var dl = info.downloads();
         if (dl == null || dl.client() == null || dl.client().url() == null)
             throw new IOException("version JSON has no downloads.client for id=" + info.id());
@@ -113,10 +113,10 @@ public class VersionInstaller {
 
     public static void installLibraries(String instanceName, Path versionJson, int maxAttempts, int thread)
             throws IOException {
-        installLibraries(instanceName, VersionJSONParser.parse(versionJson), maxAttempts, thread);
+        installLibraries(instanceName, VersionJsonParser.parse(versionJson), maxAttempts, thread);
     }
 
-    public static void installLibraries(String instanceName, VersionJSONParser.VersionInfo info,
+    public static void installLibraries(String instanceName, VersionJsonParser.VersionInfo info,
                                         int maxAttempts, int thread) throws IOException {
         var libsDir = KmclPath.getKmclPath().resolve("libraries");
         var nativesDir = KmclPath.getKmclPath().resolve("versions").resolve(instanceName).resolve("natives");
@@ -144,7 +144,7 @@ public class VersionInstaller {
 
             String url = null, path = null;
             long size = 0;
-            VersionJSONParser.Artifact art;
+            VersionJsonParser.Artifact art;
             boolean isNativeLib = false;
 
             var nativeArt = lib.nativeArtifact();

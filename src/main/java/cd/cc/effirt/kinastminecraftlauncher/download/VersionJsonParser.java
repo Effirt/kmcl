@@ -14,7 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 
-public class VersionJSONParser {
+public class VersionJsonParser {
 
     // =================== 入口 ===================
 
@@ -475,7 +475,7 @@ public class VersionJSONParser {
      * 就能追踪继承关系。</p>
      *
      * <p>合并结果里 {@code inheritsFrom} 会被移除，因此可以直接由
-     * {@link VersionJSONParser#parse(JsonObject, String)} 解析成扁平信息。</p>
+     * {@link VersionJsonParser#parse(JsonObject, String)} 解析成扁平信息。</p>
      */
     public static JsonObject resolve(JsonObject version, VersionProvider provider) throws IOException {
         Objects.requireNonNull(version, "version");
